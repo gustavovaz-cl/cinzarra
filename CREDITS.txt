@@ -41,3 +41,5 @@ Sketchfab, monster: "Monster animation" por Blam577895 (CC Attribution) https://
 Sketchfab, night1: "Nightmare Creature 1#" por Rodolfoisreal1423 (CC Attribution) https://sketchfab.com/3d-models/nightmare-creature-1-9fb509d207d744babeb5d87a486f7de1
 Sketchfab, night3: "Nightmare Creature 3#" por Rodolfoisreal1423 (CC Attribution) https://sketchfab.com/3d-models/nightmare-creature-3-4b676ea02aba4690801188881d67c034
 Sketchfab, infernal: "Infernal Revenant" por DemonDogsRevenge666 (CC Attribution) https://sketchfab.com/3d-models/infernal-revenant-a781a2803d8e4da9af2a1a1c95077399
+Sketchfab, zdragon: "European Dragon" por ReginaCachoa (CC Attribution, recolorido) https://sketchfab.com/3d-models/82f393a2e6c048ad80c171ce3b3a7b87
+Sketchfab, zdrake: "Animated Dragon Three Motion Loops" por LasquetiSpice (CC Attribution, recolorido) https://sketchfab.com/3d-models/eca98cf6cd084c1596cecf716e110c29
