@@ -598,8 +598,15 @@ const WEAP=[{n:'Espada Curta',d:9,q:1},{n:'Machado de Ferro Negro',d:16,q:5},{n:
 // regiões novas: cada zona tem arma e cajado, e o chefe da zona tem uma de cada exclusiva. 'as' reaproveita o formato de outra arma com outra cor.
 const ZLV={5:[45,52],6:[52,60],7:[60,70],8:[70,80],9:[85,100],10:[100,115],11:[115,130],12:[130,150]},ZKX={5:1.35,6:1.8,7:2.4,8:3.0,9:3.7,10:4.6,11:5.5,12:6.6},ZK={5:1.96,6:2.79,7:3.96,8:5.25,9:6.85,10:8.97,11:11.3,12:14.2};
 // v32 balanceamento (Fase 1): todos os números ajustáveis num lugar só
-const BAL={bossHp:18000,bossHpE:1.55,bossDm:140,bossDmE:1.05,bossDmZ:{5:250},bossHitMax:.6,lsPerSec:.02,potHeal:.4,potMana:.5,potCd:8,
- cryCommon:.05,cryCommonLow:.08,cryElite:.5,qCry:2,qCryBoss:3,qAncBoss:1,huntC:15,huntStep:5,huntMax:30,eliteC:3,eliteMax:6,qXp:.25,qXpBoss:.4,qXpPeak:1,
+// v39: cada gema só cai de alguns monstros (e dos chefes). [chance comum, chance elite do tipo, chance elite de outros tipos]
+const GEMAF={ess:['specter','shaman','shade','reaver','tidespirit','rotdruid','bogwitch','echo','oracle'],
+ abis:['fiend','swarm','lich','colossus','leech','deephorror','winterherald','frostknight'],
+ pena:['acolyte','revenant','headsman','woodcutter','icebrute','bonegiant'],
+ cor:['revenant','headsman','mudgiant','icecolossus']};
+const GEMR={ess:[.02,.12,.01],abis:[.01,.07,.005],pena:[.006,.05,.004],cor:[.0015,.02,0]};
+const potPrice=()=>Math.round(15+6*Math.min(400,(P.lvl||1)+(P.rb||0)*8));
+const BAL={bossHp:18000,bossHpE:1.55,bossDm:140,bossDmE:1.05,bossDmZ:{5:250},bossHitMax:.6,lsPerSec:.02,potHeal:.3,potMana:.4,potCd:8,potCdH:1.5,potCdM:1,potDropH:.10,potDropM:.07,mpRegC:[1.5,.01],mpCostK:1/1200,
+ cryCommon:.035,cryCommonLow:.05,cryElite:.35,qCry:2,qCryBoss:3,qAncBoss:1,huntC:15,huntStep:5,huntMax:30,eliteC:3,eliteMax:6,qXp:.25,qXpBoss:.4,qXpPeak:1,
  forge:[1,1,1,.95,.9,.85,.6,.5,.42,.35,.25,.2,.14],fCry:n=>n<=6?1:n<=9?2:n===10?3:n===11?4:5,fAnc:n=>n<=10?0:n===11?1:2,fGold:n=>150*n*n,pity:.2,ancBonus:.2,
  migCry:150,migAnc:12,cryVal:400,ancVal:20000};
 const ZREC=[0,19,27,45,75,136,295,587,997,1448,2040,3139,4378]; // Poder recomendado por zona (herói de referência nv30 com asa) // v30: ZK = força dos monstros comuns (x1,45 na 1ª zona até x2,15 na última); ZKX = valores antigos: chefes e XP
@@ -2723,8 +2730,10 @@ function rollDrops(m){if(m.bdef&&m.bdef.sec)return hidDrops(m);const x=m.pos.x,z
   if(z>=3){addDrop('cor',x+R2(1),m.pos.z+R2(1));if(z>=8&&Math.random()<.3)addDrop('cor',x+R2(1),m.pos.z+R2(1));addDrop('abis',x+R2(2),m.pos.z+R2(2))}
   if(z>=2&&Math.random()<.06)addDrop('eq',x,m.pos.z,mkItem('x',wingFor(P.cls,1)));bossRare(z,x,m.pos.z);return}
  const gm=1+.2*exN('gold');let gotItem=false;
- if(Math.random()<.25)addDrop('hp',x,z);if(Math.random()<.15)addDrop('mp',x,z);
- if(Math.random()<(e?BAL.cryElite:(TYPES[m.type].z>=5?BAL.cryCommon:BAL.cryCommonLow)))addDrop('cry',x,z);if(Math.random()<(e?.02:TYPES[m.type].z>=3?.002:0))addDrop('pena',x,z);{const zn=TYPES[m.type].z||1;if(Math.random()<(e?.08:zn>=2?.012:0))addDrop('ess',x+.6,z);if(zn>=3&&zn!==4&&Math.random()<(e?.04:.007))addDrop('abis',x-.6,z)}
+ if(Math.random()<(e?.5:BAL.potDropH))addDrop('hp',x,z);if(Math.random()<(e?.4:BAL.potDropM))addDrop('mp',x,z);
+ if(Math.random()<(e?BAL.cryElite:(TYPES[m.type].z>=5?BAL.cryCommon:BAL.cryCommonLow)))addDrop('cry',x,z);
+ {let o=0;for(const g in GEMAF){const af=GEMAF[g].includes(m.type),R=GEMR[g],c=af?(e?R[1]:R[0]):(e?R[2]:0);if(c&&Math.random()<c){addDrop(g,x+(o%2?-.6:.6),z+(o>1?.6:0));o++}}
+  if(e&&(TYPES[m.type].z||1)>=3&&Math.random()<.003)addDrop('anc',x,z-.6)}
  if(Math.random()<(e?.6:Math.min(.2,.09+(TYPES[m.type].z-1)*.03))){const it=rollZ(TYPES[m.type].z||1,e?.25:.08);if(Math.random()<.25)it.l=Math.floor(rnd(1,4));addDrop('eq',x,z,it);gotItem=true}
  {const zn=TYPES[m.type].z||1;if(zn>=3&&Math.random()<(e?.004:.0006)*(zn===4?2:1))addDrop('eq',x+.8,z+.8,rollLegZ(zn))}
  addDrop('gold',x,z,Math.round(rnd(4,9)*m.lvl*(e?3:1)*gm*(gotItem?1:1.6)))}
@@ -2805,7 +2814,7 @@ function aoe(x,z,r,mult,k,col,fn){for(const m of mons)if(!m.dead&&Math.hypot(m.p
 const meteorGeo=new THREE.IcosahedronGeometry(.45,1),meteorMat=new THREE.MeshBasicMaterial({color:0xffa040,toneMapped:false});
 function cast(i,tx,tz){if(P.dead||!hero)return;const L=skList(),id=L[i];if(!id)return;const S=SKD[id];
  if(P.lvl+P.rb*40<S.lv&&!(P.rb>0)){log(`${S.n} libera no nível ${S.lv}`,'#d8cfbb');return}
- if(P.cd[i]>0)return;const mpc=Math.round(S.mp*(S.k==='m'?1.3:1));if(P.mp<mpc){log('Mana insuficiente','#8fb8ff');return}
+ if(P.cd[i]>0)return;const mpc=Math.round(S.mp*(S.k==='m'?1.3:1)+stats().mpMax*S.mp*BAL.mpCostK);if(P.mp<mpc){log('Mana insuficiente','#8fb8ff');return}
  P.mp-=mpc;P.cd[i]=S.cd;P.combat=5;P.dest=null;P.mon=null;P.drop=null;const px=P.pos.x,pz=P.pos.z,K=S.k,M=skMul(K);
  let dx=tx-px,dz=tz-pz;const Ld=Math.hypot(dx,dz)||1;dx/=Ld;dz/=Ld;
  if(id==='giro'||id==='nova'){const ice=id==='nova';P.act={n:'spin',t:heroA.play(ice?'Spellcast_Shoot':'1H_Melee_Attack_Slice_Horizontal',true,.6)};if(!ice){P.act.t=.62;startSpin(.6,2,0xffb36b)}
@@ -2895,9 +2904,9 @@ function stepWaves(dt){for(let w=waves.length-1;w>=0;w--){const o=waves[w],st=22
  flashL.position.set(o.x,1.5,o.z);flashL.intensity=Math.max(flashL.intensity,4);
  for(const m of mons){if(m.dead||o.hit.has(m))continue;const rx=m.pos.x-o.x,rz=m.pos.z-o.z;if(Math.abs(rx*o.dx+rz*o.dz)<1.2&&Math.abs(rx*px+rz*pz)<1.7+m.r*.5){o.hit.add(m);hitMon(m,2.4*(o.M||stats().skill),o.c?[.6,.45,1]:[1,.45,.1],o.k||'p')}}
  if(o.d>15)waves.splice(w,1)}}
-function usePot(k){if(P.dead)return;const s=stats();if((P.potCd||0)>0){if(!P.potMsg){P.potMsg=1;log(`Poção em recarga (${Math.ceil(P.potCd)} s)`,'#a8a8b8');setTimeout(()=>P.potMsg=0,1500)}return}
- if(k==='hp'){if(P.hpPot<1){log('Sem poções de vida','#ff8a7a');return}P.hpPot--;P.potCd=BAL.potCd;const h=Math.round(s.hpMax*BAL.potHeal);P.hp=Math.min(s.hpMax,P.hp+h);num(P.pos.x,2.8,P.pos.z,'+'+h,'h');burst(P.pos.x,1,P.pos.z,24,2,1,.3,.3,.5,.7,2,0)}
- else{if(P.mpPot<1){log('Sem poções de mana','#8fb8ff');return}P.mpPot--;P.potCd=BAL.potCd;P.mp=Math.min(s.mpMax,P.mp+Math.round(s.mpMax*BAL.potMana));burst(P.pos.x,1,P.pos.z,24,2,.3,.5,1,.5,.7,2,0)}uiDirty=true}
+function usePot(k){if(P.dead)return;const s=stats();if(((k==='hp'?P.potCdH:P.potCdM)||0)>0){if(!P.potMsg){P.potMsg=1;log(`Poção em recarga (${(k==='hp'?P.potCdH:P.potCdM).toFixed(1)} s)`,'#a8a8b8');setTimeout(()=>P.potMsg=0,1500)}return}
+ if(k==='hp'){if(P.hpPot<1){log('Sem poções de vida','#ff8a7a');return}P.hpPot--;P.potCdH=BAL.potCdH;const h=Math.round(s.hpMax*BAL.potHeal);P.hp=Math.min(s.hpMax,P.hp+h);num(P.pos.x,2.8,P.pos.z,'+'+h,'h');burst(P.pos.x,1,P.pos.z,24,2,1,.3,.3,.5,.7,2,0)}
+ else{if(P.mpPot<1){log('Sem poções de mana','#8fb8ff');return}P.mpPot--;P.potCdM=BAL.potCdM;P.mp=Math.min(s.mpMax,P.mp+Math.round(s.mpMax*BAL.potMana));burst(P.pos.x,1,P.pos.z,24,2,.3,.5,1,.5,.7,2,0)}uiDirty=true}
 
 // ---------- input ----------
 const mouse={x:0,y:0,down:false,in:false,held:false},ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),gp=new THREE.Vector3();
@@ -2974,6 +2983,9 @@ function drawMapLayer(x,m,sc,big,now){
  const[px,py]=mapPt(m,P.pos.x,P.pos.z),dx=Math.sin(P.rot),dz=Math.cos(P.rot),ang=Math.atan2(m[1]*dx+m[3]*dz,m[0]*dx+m[2]*dz);
  x.save();x.translate(px,py);x.rotate(ang);const L=big?13:11;x.beginPath();x.moveTo(L,0);x.lineTo(-L*.65,L*.6);x.lineTo(-L*.3,0);x.lineTo(-L*.65,-L*.6);x.closePath();x.fillStyle='#fff';x.fill();x.lineWidth=2;x.strokeStyle='#2a6cff';x.stroke();x.restore();
  if(big){x.beginPath();x.arc(px,py,18+Math.sin(now*.005)*4,0,7);x.strokeStyle='#ffffff66';x.lineWidth=2;x.stroke()}}
+{const nm=g=>[...new Set(GEMAF[g].map(t=>TYPES[t]&&TYPES[t].n).filter(Boolean))].join(', ');
+ MATS.ess.d='Cai de: '+nm('ess')+' (elites mais). Chefes da 2ª zona em diante.';MATS.abis.d='Cai de: '+nm('abis')+' (raro). Chefes da 3ª zona em diante.';
+ MATS.pena.d='Cai de: '+nm('pena')+' (raro). Todos os chefes deixam 1 ou 2.';MATS.cor.d='Muito raro em: '+nm('cor')+'. Garantido nos chefes da 3ª zona em diante.'}
 const MAPC=Object.fromEntries(Object.entries(TYPES).map(([k,T])=>[k,T.c]));
 function drawMap(now){{const RG=Math.max(0,curReg);if(!MAP.bgs)MAP.bgs=[];if(!MAP.bgs[RG])MAP.bgs[RG]=buildMapBg(RG);MAP.bg=MAP.bgs[RG]}
  if(MAP.on){const c=$('mapc'),dpr=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;if(c.width!==W*dpr||c.height!==H*dpr){c.width=W*dpr;c.height=H*dpr}
@@ -3057,9 +3069,9 @@ function renderRb(){const c=rbCheck(),n=c.n,R=P.rb;
  <table><tr><th>Renasc.</th><th>Taxa de XP</th><th>Pontos</th><th>Total de pontos</th><th>Nível</th><th>Ouro</th><th>Missão</th></tr>${Array.from({length:RB_MAX},(_,i)=>row(i+1)).join('')}</table>`;
  const b=$('dorb');if(b)b.onclick=doRebirth;const cur=$('rb').querySelector('tr.cur');if(cur&&$('rb').dataset.sc!==String(R)){$('rb').dataset.sc=R;setTimeout(()=>cur.scrollIntoView({block:'nearest'}),0)}}
 function toggleHunt(){P.hunt=!P.hunt;$('bhunt').classList.toggle('on',P.hunt);log(P.hunt?'Caçada automática ligada (H desliga)':'Caçada automática desligada','#7fe08a')}
-function stepHunt(dt){P.potT-=dt;if(P.potCd>0)P.potCd-=dt;if(!P.hunt||P.dead>0)return;const s=stats();
- if(P.hp<s.hpMax*.35&&P.hpPot>0&&P.potT<=0){usePot('hp');P.potT=2}
- if(P.mp<20&&P.mpPot>0&&P.potT<=0){usePot('mp');P.potT=2}
+function stepHunt(dt){P.potT-=dt;if(P.potCdH>0)P.potCdH-=dt;if(P.potCdM>0)P.potCdM-=dt;if(!P.hunt||P.dead>0)return;const s=stats();
+ if(P.hp<s.hpMax*.35&&P.hpPot>0&&P.potT<=0){usePot('hp');P.potT=.5}
+ if(P.mp<Math.max(20,s.mpMax*.15)&&P.mpPot>0&&P.potT<=0){usePot('mp');P.potT=.5}
  if(P.mon||P.drop||P.dest||P.npc)return;let best=null,bd=9;
  for(const d of drops){const q=Math.hypot(d.g.position.x-P.pos.x,d.g.position.z-P.pos.z);if(q<bd&&(d.kind!=='eq'||packBag([...P.bag,d.data]))){bd=q;best=d}}
  if(best){P.drop=best;return}bd=1e9;
@@ -3187,7 +3199,7 @@ function renderInv(){if(drag)return;if(isE(P.eq[P.fsel])){const k=EQK.find(k=>!i
  <button id="sell" ${P.bag.some(it=>!rar(it).match(/god|leg|rel/))?'':'disabled'}>Vender comuns e raros</button><span class="dim" style="font-size:12px">Clique direito num item da mochila vende só ele. Lendário, GOD e Relíquia pedem confirmação.</span></div></div>
  <div class="forge"><b>Asas</b><p>Asas são criadas e evoluídas pelo <b>Ferreiro de Asas</b>, na praça. Clique nele.</p></div>
  <div class="forge"><b>Loja da praça</b><p>${shop?'Você está na praça.':'Volte à praça de pedra no centro para comprar.'}</p>
- <div class="row"><button id="bh" ${shop&&P.gold>=25?'':'disabled'}>Poção de vida (25)</button><button id="bm" ${shop&&P.gold>=25?'':'disabled'}>Poção de mana (25)</button></div></div>`;
+ <div class="row"><button id="bh" ${shop&&P.gold>=potPrice()?'':'disabled'}>Poção de vida (${potPrice()})</button><button id="bh10" ${shop&&P.gold>=potPrice()*10?'':'disabled'}>Vida x10</button><button id="bm" ${shop&&P.gold>=potPrice()?'':'disabled'}>Poção de mana (${potPrice()})</button><button id="bm10" ${shop&&P.gold>=potPrice()*10?'':'disabled'}>Mana x10</button></div></div>`;
  const tp=$('tip');if(tp.dataset.on){const el=$('inv').querySelector(`[data-tip="${tp.dataset.on}"]`);if(!el)hideTip()}}
 function hideTip(){const tp=$('tip');tp.style.display='none';tp.dataset.on=''}
 $('inv').addEventListener('mousemove',e=>{const el=e.target.closest('[data-tip]'),tp=$('tip');if(!el){hideTip();return}
@@ -3233,7 +3245,7 @@ $('inv').addEventListener('click',e=>{if(noClick)return;const b=e.target.closest
  else if(b.id==='unall'){for(const k of EQK)unequip(k,true);applyEquip()}
  else if(b.id==='ua')P.useAnc=!P.useAnc;
  else if(b.id==='sell'){const keep=P.bag.filter(isProt),sold=P.bag.filter(it=>!isProt(it)),g=sold.reduce((t,it)=>t+sellPrice(it),0);P.gold+=g;P.bag=keep;log(`Vendeu ${sold.length} itens por ${g} ouro${keep.length?` (guardou ${keep.length} lendário/GOD/relíquia)`:''}`,'#f0c35a')}
- else if(b.id==='bh'){P.gold-=25;P.hpPot++}else if(b.id==='bm'){P.gold-=25;P.mpPot++}
+ else if(/^b[hm](10)?$/.test(b.id)){const n=b.id.length>2?10:1,c=potPrice()*n;if(P.gold>=c){P.gold-=c;if(b.id[1]==='h')P.hpPot+=n;else P.mpPot+=n}}
  renderInv();uiDirty=true});
 // ---- Ferreiro de Asas (NPC na praça)
 function wingReq(t){const r=WREC[t],out=[];const myW=x=>!isE(x)&&WING[x.t].cls===(P.cls||'g');
@@ -3872,7 +3884,7 @@ function frame0(now){const raw=(now-last)/1000;last=now;const dt=Math.min(.05,ra
   if(P.dest&&moving){const want=(wingsOn()?8.2:6.8)*dt,got=Math.hypot(P.pos.x-pxS,P.pos.z-pzS);P.stuck=(got<want*.35)?(P.stuck||0)+dt:0;if(P.stuck>.35){P.dest=null;P.stuck=0;moving=false}}
   if(P.pend>0){P.pend-=dt;if(P.pend<=0&&P.mon){if(rangedAtk())shootBolt(P.mon);else{const T=wty(),tm=P.mon;hitMon(tm,1,null,'p');hStop=Math.max(hStop,Math.min(.09,tm.hs||0));if(T.stun&&!tm.dead&&!tm.boss&&Math.random()<T.stun){tm.lock=Math.max(tm.lock,.9);num(tm.pos.x,2.6*tm.sc,tm.pos.z,'Atordoado','miss')}{const cv=Math.max(T.cleave||0,s.main==='p'?.6:0),cn=(T.cleave?2:0)+(s.main==='p'?3:0);if(cv){let n=0;for(const o of mons){if(n>=cn)break;if(o===tm||o.dead)continue;if(Math.hypot(o.pos.x-tm.pos.x,o.pos.z-tm.pos.z)<2.8){hitMon(o,cv,null,'p');n++}}}}P.hitN=(P.hitN||0)+1;if(P.cls==='l'&&P.hitN%3===0&&P.mon)comboHit(P.mon)}}}
   P.atkCd-=dt;for(let i=0;i<5;i++)P.cd[i]=Math.max(0,(P.cd[i]||0)-dt);P.combat-=dt;
-  const reg=inSafe()?.12:P.combat>0?.004:.02;P.hp=Math.min(s.hpMax,P.hp+s.hpMax*reg*dt);P.mp=Math.min(s.mpMax,P.mp+(2.5+s.mpMax*.015+(inSafe()?8:0))*dt);
+  const reg=inSafe()?.12:P.combat>0?.004:.02;P.hp=Math.min(s.hpMax,P.hp+s.hpMax*reg*dt);P.mp=Math.min(s.mpMax,P.mp+(P.combat>0&&!inSafe()?BAL.mpRegC[0]+s.mpMax*BAL.mpRegC[1]:2.5+s.mpMax*.015+(inSafe()?8:0))*dt);
   for(let i=drops.length-1;i>=0;i--){const d=drops[i];if(d.kind!=='eq'&&Math.hypot(d.g.position.x-P.pos.x,d.g.position.z-P.pos.z)<1.2)pickup(d)}
   if(!P.act)heroA.play(moving?(flying()?'Jump_Idle':'Running_A'):'Idle',false,0,.18)}
  const fT=flying()&&P.dead<=0?(moving?1.15:.6)+Math.sin(now*.0028)*.12:0;P.fy+=(fT-P.fy)*Math.min(1,dt*4);
@@ -3964,5 +3976,6 @@ $('imps').onclick=()=>{const b=$('savebox');if(b.style.display!=='block'||b.valu
  try{P.bag=[];P.vault=[];loadSave(d);delete P.pick;renderCls();applyEquip();{const s0=stats();P.hp=s0.hpMax;P.mp=s0.mpMax}{const rg=d.reg&&REG[d.reg]&&P.rb>=REG[d.reg].rb?d.reg:0,[cx,cz]=cityPos(rg);P.pos.set(cx,0,cz+3)}P.dest=null;P.mon=null;P.drop=null;P.q=d.q||0;P.qn=d.qn||0;uiDirty=true;save();b.value='';b.style.display='none';$('savemsg').textContent=store?'Progresso importado e salvo neste navegador!':'Progresso importado, mas este navegador não deixa salvar: não feche a aba.';log(`Progresso importado: nível ${P.lvl}, ${P.rb} renascimentos.`,'#ffd27a')}catch(e){console.error(e);$('savemsg').textContent='Erro ao importar: '+e.message}};
 }
 </script>
+<!--v39-economia-->
 </body>
 </html>
