@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<!--v37-raridade--><title>Cinzarra</title>
+<!--v37-raridade--><!--v38-gemas--><title>Cinzarra</title>
 <meta name="claude:search" content="Protótipo jogável de RPG de ação de fantasia em 3D no navegador, com câmera isométrica. O jogador controla um cavaleiro animado, clica para andar e atacar esqueletos, usa duas habilidades com efeitos de partículas, coleta itens e ouro, e forja equipamentos de +1 a +11. Tem contador de FPS sem trava de 60, taxa do monitor detectada, inventário e loja numa praça de pedra.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Alegreya+Sans:wght@400;700&display=swap" rel="stylesheet">
@@ -1652,6 +1652,71 @@ function buildRegion(rg,instanced){const R=REG[rg],O=R.o,grp=new THREE.Group();g
 
 // v33-armas: armas procedurais detalhadas (lâmina com fio chanfrado e sulco, guarda trabalhada, cabo enrolado, runas e gemas que brilham).
 // Cada arma tem uma ficha em WSH, pelo nome. Arma sem ficha cai no buildWeaponOld.
+// v38-gemas: gemas lapidadas do Cinzarra. Cada gema tem silhueta própria, facetas planas com tons diferentes (claro em cima, escuro embaixo),
+// miolo escuro e borda acesa (luz atravessando), fio claro nas arestas, reflexo forte por faceta e um risco de luz que atravessa devagar.
+// Usado nas gemas do chão, nos ícones da mochila e nas pedras das armas (guardas, pomos, cabeças de cajado).
+const GEM=(()=>{const T=THREE,PI=Math.PI;const UT={value:0};
+const VS=`attribute float eg;attribute float fr;varying vec3 vN;varying vec3 vV;varying vec3 vO;varying float vE;varying float vF;
+void main(){vN=normalize(normalMatrix*normal);vec4 mv=modelViewMatrix*vec4(position,1.);vV=normalize(-mv.xyz);vO=position;vE=eg;vF=fr;gl_Position=projectionMatrix*mv;}`;
+const FS=`uniform vec3 uC;uniform float uK,uT,uHot,uS;varying vec3 vN;varying vec3 vV;varying vec3 vO;varying float vE;varying float vF;
+void main(){vec3 N=normalize(vN),V=normalize(vV);float t=clamp(abs(dot(N,V)),0.,1.);vec3 L=normalize(vec3(-.45,.8,.55));
+float dif=max(dot(N,L),0.),tone=.5+.5*vF;
+vec3 col=uC*(.1+.7*dif*tone);
+col+=uC*pow(1.-t,2.2)*1.25*uK;
+col+=uC*uHot*pow(t,4.)*(.7+.3*sin(uT*2.3+vF*6.));
+vec3 R=reflect(-V,N);col+=vec3(1.)*pow(max(dot(R,L),0.),70.)*1.8;col+=vec3(1.)*pow(max(dot(R,normalize(vec3(.6,.3,.7))),0.),30.)*.35;
+float b=(vO.x*.8+vO.y)/uS-(fract(uT*.12+vF*.0)*3.-1.5);col+=vec3(1.)*exp(-b*b*90.)*.55*(.35+.65*dif);
+float fw=fwidth(vE),w=fw*1.4+1e-4;col+=mix(uC,vec3(1.),.6)*(1.-smoothstep(0.,w,vE))*.3*clamp(1.4-fw*6.,0.,1.);
+gl_FragColor=vec4(col,1.);
+#include <tonemapping_fragment>
+#include <encodings_fragment>
+}`;
+function mat(hex,o){o=o||{};const c=new T.Color(hex).convertSRGBToLinear();const m=new T.ShaderMaterial({uniforms:{uC:{value:c},uK:{value:o.k==null?1:o.k},uT:UT,uHot:{value:o.hot||0},uS:{value:o.s||.3}},vertexShader:VS,fragmentShader:FS,extensions:{derivatives:true}});m.userData.gemSh=1;return m}
+// ---------- geometria facetada ----------
+function Facets(){const pos=[],nor=[],eg=[],fr=[];let C=new T.Vector3();
+ const api={c:v=>{C=v},poly(P,flip){const c=new T.Vector3();for(const p of P)c.add(p);c.multiplyScalar(1/P.length);const n=new T.Vector3();for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];n.x+=(a.y-b.y)*(a.z+b.z);n.y+=(a.z-b.z)*(a.x+b.x);n.z+=(a.x-b.x)*(a.y+b.y)}n.normalize();
+  let Q=P;if(n.dot(new T.Vector3().subVectors(c,C))<0){Q=P.slice().reverse();n.negate()}const f=Math.random();
+  for(let i=0;i<Q.length;i++){const a=Q[i],b=Q[(i+1)%Q.length];pos.push(c.x,c.y,c.z,a.x,a.y,a.z,b.x,b.y,b.z);for(let k=0;k<3;k++){nor.push(n.x,n.y,n.z);fr.push(f)}eg.push(1,0,0)}},
+  geo(){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(nor,3));g.setAttribute('eg',new T.Float32BufferAttribute(eg,1));g.setAttribute('fr',new T.Float32BufferAttribute(fr,1));g.computeBoundingSphere();return g}};return api}
+// anéis: [{y,r,rot}] com n lados; ptf(a) dá o formato do anel (padrão círculo)
+function rings(F,n,R,ptf,M){const V=R.map(q=>{const a=[];for(let i=0;i<n;i++){const an=i/n*PI*2+(q.rot||0);const p=ptf?ptf(an,i):[Math.cos(an),Math.sin(an)];const v=new T.Vector3(p[0]*q.r,q.y,p[1]*q.r);if(M)v.applyMatrix4(M);a.push(v)}return a});
+ let cy=0;for(const q of R)cy+=q.y;const C=new T.Vector3(0,cy/R.length,0);if(M)C.applyMatrix4(M);F.c(C);
+ for(let k=0;k<R.length-1;k++){const A=V[k],B=V[k+1],ra=R[k].r,rb=R[k+1].r,tw=(R[k].rot||0)!==(R[k+1].rot||0);
+  for(let i=0;i<n;i++){const j=(i+1)%n;if(ra===0)F.poly([A[0],B[i],B[j]]);else if(rb===0)F.poly([A[i],A[j],B[0]]);else if(tw){F.poly([A[i],A[j],B[i]]);F.poly([A[j],B[j],B[i]])}else F.poly([A[i],A[j],B[j],B[i]])}}
+ if(R[0].r>0)F.poly(V[0].slice());if(R[R.length-1].r>0)F.poly(V[R.length-1].slice())}
+const heart=a=>{const t=a;const x=16*Math.pow(Math.sin(t),3),y=13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t);return[x/17,(y+2)/17]};
+// ---------- as gemas do Cinzarra ----------
+const DEF={
+ // Cristal de Forja: drusa gelada, três prismas de seis lados com pontas, saindo de uma base comum
+ cry:{c:0x7fe8ff,k:1.1,s:.35,make(F){const M=new T.Matrix4();for(const [x,z,rz,rx,h,r] of[[0,0,0,0,.42,.085],[.08,.02,-.45,.15,.28,.06],[-.075,-.02,.5,-.2,.24,.055]]){M.makeRotationFromEuler(new T.Euler(rx,0,rz));M.setPosition(x,-.16,z);rings(F,6,[{y:0,r:r*.8},{y:h*.72,r},{y:h*.78,r:r*.96},{y:h,r:0}],null,M)}}},
+ // Brasa Ancestral: lapidação rosa (cúpula de facetas triangulares sobre base lisa), brasa viva no miolo
+ anc:{c:0xff6a1c,k:.9,hot:1.1,s:.25,tilt:.9,make(F){rings(F,8,[{y:-.06,r:.2},{y:0,r:.21},{y:.09,r:.16,rot:PI/8},{y:.16,r:.07},{y:.19,r:0}])}},
+ // Essência Sombria: fuso torcido de cinco faces, pontudo nas duas pontas
+ ess:{c:0xa050ff,k:1.2,s:.4,make(F){const R=[];const N=5;for(let k=0;k<=N;k++){const t=k/N,y=-.32+.64*t,r=k===0||k===N?0:.11*Math.sin(t*PI)*(1+.15*Math.sin(t*PI*3));R.push({y,r,rot:t*1.1})}rings(F,5,R)}},
+ // Cristal do Abismo: lapidação trilhão (triângulo de lados abaulados), azul profundo
+ abis:{c:0x2f7cff,k:1.15,s:.3,tilt:1.0,make(F){const tri=(a)=>{const k=Math.cos(PI/3)/Math.cos(((a%(2*PI/3))+2*PI/3)%(2*PI/3)-PI/3);const r=k*.86+.14;return[Math.cos(a)*r,Math.sin(a)*r]};
+  rings(F,12,[{y:-.15,r:0},{y:-.06,r:.13},{y:0,r:.24},{y:.03,r:.24},{y:.08,r:.17},{y:.1,r:.12}],tri)}},
+ // Coração de Cinzas: coração lapidado carmesim com brasa escura dentro
+ cor:{c:0xe8203a,k:1,hot:.55,s:.3,tilt:1.15,make(F){rings(F,14,[{y:-.13,r:0},{y:-.05,r:.14},{y:0,r:.24},{y:.035,r:.235},{y:.085,r:.16},{y:.105,r:.1}],heart)}},
+ // Pluma Ígnea: pena de fogo em lâmina facetada, achatada, com nervura no meio e haste
+ pena:{c:0xff8a30,k:1.1,hot:.6,s:.4,make(F){const R=[],N=12;for(let k=0;k<=N;k++){const t=k/N,y=-.3+.66*t,r=k===N?0:(.03+.12*Math.pow(Math.sin(Math.min(1,t*1.12)*PI),.8))*(k%2&&k>1&&k<N-1?.72:1);R.push({y,r,rot:0})}
+  rings(F,6,R,(a)=>[Math.cos(a),Math.sin(a)*(Math.abs(Math.cos(a))>.9?.35:.18)]);const S=new T.Matrix4().makeTranslation(0,-.42,0);rings(F,5,[{y:0,r:.012},{y:.14,r:.016},{y:.16,r:0}],null,S)}}};
+const GC={};
+function geo(kind){if(GC[kind])return GC[kind];const F=Facets();DEF[kind].make(F);return GC[kind]=F.geo()}
+function mesh(kind){const D=DEF[kind];const m=new T.Mesh(geo(kind),mat(D.c,{k:D.k,hot:D.hot,s:D.s}));if(D.tilt)m.rotation.x=D.tilt;m.userData.gemSh=1;return m}
+// gemas das armas: deixa a malha facetada (sem índice, normais planas) e troca o material
+const FG=new Map();
+function facetize(g0){if(FG.has(g0))return FG.get(g0);let g=g0.index?g0.toNonIndexed():g0.clone();g.deleteAttribute('normal');g.computeVertexNormals();const n=g.attributes.position.count,eg=new Float32Array(n),fr=new Float32Array(n);
+ const smooth=/Sphere|Torus/.test(g0.type);for(let i=0;i<n;i+=3){const f=Math.random();for(let k=0;k<3;k++){fr[i+k]=f;eg[i+k]=smooth?1:(k===0?1:0)}}
+ // arestas: usa coordenada baricêntrica (cada triângulo é uma faceta)
+ if(!smooth){const b=new Float32Array(n);for(let i=0;i<n;i+=3){b[i]=1;b[i+1]=0;b[i+2]=0}}
+ g.setAttribute('eg',new T.BufferAttribute(eg,1));g.setAttribute('fr',new T.BufferAttribute(fr,1));g.computeBoundingSphere();FG.set(g0,g);return g}
+const OK=/Octahedron|Icosahedron|Sphere|Cone|Dodecahedron|Tetrahedron/;
+function weaponGem(m){const x=m.material;if(!x||!x.emissive||!OK.test(m.geometry.type))return false;const e=x.emissive.clone().convertLinearToSRGB();const c=e.clone();const hsl={};c.getHSL(hsl);c.setHSL(hsl.h,Math.min(1,hsl.s*1.05),Math.max(.42,Math.min(.62,hsl.l)));
+ if(!m.geometry.boundingSphere)m.geometry.computeBoundingSphere();m.geometry=facetize(m.geometry);m.material=mat(c.getHex(),{k:1.1,s:Math.max(.02,m.geometry.boundingSphere.radius)*2});m.userData.gem=1;m.userData.gemSh=1;return true}
+function tick(now){UT.value=now/1000}
+return{DEF,geo,mesh,mat,facetize,weaponGem,tick};})();
+
 const WX=(()=>{const T=THREE,PI=Math.PI,WXS=[];
 let RUNE=null;
 function runeTex(){if(RUNE)return RUNE;const c=document.createElement('canvas');c.width=64;c.height=512;const g=c.getContext('2d');g.strokeStyle='#fff';g.lineCap='round';g.lineWidth=4;g.shadowColor='#fff';g.shadowBlur=6;
@@ -1812,7 +1877,7 @@ function staff(o,g,add){const top=o.top||1.38,y0=-.62,wd=o.w==='bone'?met('bone'
   add(new T.TorusGeometry(.17,.008,6,32),gem,0,y+.22,0,PI/2,0,0);add(new T.IcosahedronGeometry(.075,1),gem,0,y+.22,0);for(let k=0;k<3;k++){const a=k/3*PI*2;add(ext(shp([[0,0],[.03,0],[.09,.12,.02,.24],[0,.1]]),.02,.005),mm,Math.cos(a)*.03,y,Math.sin(a)*.03,0,-a+PI/2,0)}}
  else{add(new T.IcosahedronGeometry(.1,1),gem,0,y+.15,0)}}
 const TYP={sword,axe,mace,pole,staff};
-function build(o){const g=new T.Group();g.userData.wt=o.t;TYP[o.t](o,g,kit(g));{const d=o.t==='sword'?Math.min(.2,(o.gl||.34)*.5):o.t==='axe'?.22:o.t==='mace'?.18:0;if(d)for(const c of g.children)c.position.y+=d;g.userData.dy=d}if(!BT){BT=metTex(1);GT=metTex(0)}const bc=new Map();g.traverse(m=>{if(!m.isMesh||!m.material.userData||!m.material.userData.wenv||m.material.emissiveIntensity>0)return;const x=m.material;if(m.geometry.userData.blade){if(!bc.has(x)){const y=x.clone();if(m.geometry.userData.sw){if(!IT)IT=inlayTex();y.map=IT}y.roughnessMap=BT;y.bumpMap=BT;y.bumpScale=.0012;y.roughness=1;bc.set(x,y)}m.material=bc.get(x)}else if(!x.roughnessMap){x.roughnessMap=GT;x.bumpMap=GT;x.bumpScale=.001;x.roughness=1}});g.traverse(m=>{if(!m.isMesh||m.userData.rune)return;m.castShadow=true;const x=m.material;if(x.emissiveIntensity>0){m.userData.gem=1;x.userData.mt=1;x.metalness=.3;x.roughness=.12}});return g}
+function build(o){const g=new T.Group();g.userData.wt=o.t;TYP[o.t](o,g,kit(g));{const d=o.t==='sword'?Math.min(.2,(o.gl||.34)*.5):o.t==='axe'?.22:o.t==='mace'?.18:0;if(d)for(const c of g.children)c.position.y+=d;g.userData.dy=d}if(!BT){BT=metTex(1);GT=metTex(0)}const bc=new Map();g.traverse(m=>{if(!m.isMesh||!m.material.userData||!m.material.userData.wenv||m.material.emissiveIntensity>0)return;const x=m.material;if(m.geometry.userData.blade){if(!bc.has(x)){const y=x.clone();if(m.geometry.userData.sw){if(!IT)IT=inlayTex();y.map=IT}y.roughnessMap=BT;y.bumpMap=BT;y.bumpScale=.0012;y.roughness=1;bc.set(x,y)}m.material=bc.get(x)}else if(!x.roughnessMap){x.roughnessMap=GT;x.bumpMap=GT;x.bumpScale=.001;x.roughness=1}});g.traverse(m=>{if(!m.isMesh||m.userData.rune)return;m.castShadow=true;const x=m.material;if(x.emissiveIntensity>0){m.userData.gem=1;if(!GEM.weaponGem(m)){x.userData.mt=1;x.metalness=.3;x.roughness=.12}}});return g}
 const REG=[];let ready=0;
 // o mapa de reflexo só é gerado no 1º quadro do jogo (gerado durante o carregamento saía preto)
 function reg(m){if(WENV){m.envMap=WENV}else REG.push(m)}
@@ -1955,8 +2020,8 @@ function setupHero(){
  for(const n of['1H_Sword','2H_Sword']){const o=findNode(k,[n]);if(o)o.visible=false}
  weaponMeshes=[];for(let i=0;i<WEAP.length;i++){const g=buildWeapon(i);if(hand)hand.add(g);weaponMeshes.push(g)}weaponProtos=weaponMeshes.map(m=>m.clone(true));for(const n of['handslotr','handslotl']){const hs=findNode(k,[n]);if(hs)hs.scale.setScalar(.68)}
  shieldMeshes=[findNode(k,['Round_Shield']),findNode(k,['Rectangle_Shield']),findNode(k,['Spike_Shield'])];
- {const lh=findNode(k,['handslot.l','handslotl']);OGU.uT=WGU.uT;if(lh)for(let i=0;i<WEAP.length;i++){const g=weaponProtos[i].clone(true);g.traverse(o=>{if(o.isMesh){o.material=o.material.clone();metalGlow(o.material,OGU);o.castShadow=true}});chrome(g,true);g.visible=false;lh.add(g);offMeshes.push(g)}}
- for(const w of weaponMeshes){const shells=[];w.traverse(o=>{if(o.isMesh&&!o.userData.shell&&!o.userData.rune){o.material=o.material.clone();metalGlow(o.material);o.castShadow=true;
+ {const lh=findNode(k,['handslot.l','handslotl']);OGU.uT=WGU.uT;if(lh)for(let i=0;i<WEAP.length;i++){const g=weaponProtos[i].clone(true);g.traverse(o=>{if(o.isMesh&&!o.userData.gemSh){o.material=o.material.clone();metalGlow(o.material,OGU);o.castShadow=true}});chrome(g,true);g.visible=false;lh.add(g);offMeshes.push(g)}}
+ for(const w of weaponMeshes){const shells=[];w.traverse(o=>{if(o.isMesh&&!o.userData.shell&&!o.userData.rune&&!o.userData.gemSh){o.material=o.material.clone();metalGlow(o.material);o.castShadow=true;
    const sh=new THREE.Mesh(o.geometry,new THREE.MeshBasicMaterial({color:0x6aa8ff,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.BackSide,toneMapped:false}));
    sh.userData.shell=true;sh.scale.setScalar(1.28);shells.push([o,sh])}});shells.forEach(([o,sh])=>o.add(sh));glowShells.push(shells.map(x=>x[1]))}
  for(const s of shieldMeshes)s.traverse(o=>{if(o.isMesh)o.material=o.material.clone()});
@@ -2630,10 +2695,7 @@ function dropHaloMat(c){return new THREE.ShaderMaterial({uniforms:{c:{value:new 
 function addDrop(kind,x,z,data){[x,z]=freeSpot(x+rnd(-1,1),z+rnd(-1,1));if(kind==='eq'&&data&&ARMK.includes(data.k)&&!data.c)data.c=rollCls();const g=new THREE.Group();let mesh;
  if(kind==='gold'){mesh=props.coin.clone();mesh.scale.setScalar(.75)}
  else if(kind==='hp')mesh=potionMesh(0xd02a2a);else if(kind==='mp')mesh=potionMesh(0x2a5ad0);
- else if(kind==='cry')mesh=new THREE.Mesh(cryGeo,cryMat);
- else if(kind==='anc'){mesh=new THREE.Mesh(cryGeo,ancMat);mesh.scale.setScalar(1.3)}
- else if(kind==='pena'){mesh=new THREE.Mesh(new THREE.ConeGeometry(.12,.7,6).rotateZ(1.2),ancMat);mesh.scale.set(1,1,.35)}
- else if(MATS[kind]){mesh=new THREE.Mesh(kind==='cor'?new THREE.IcosahedronGeometry(.22,1):cryGeo,new THREE.MeshStandardMaterial({color:MATS[kind].hex,emissive:MATS[kind].hex,emissiveIntensity:1.2,roughness:.2,metalness:.3}));if(kind==='ess')mesh.scale.set(.8,1.3,.8)}
+ else if(GEM.DEF[kind]){mesh=GEM.mesh(kind);mesh.scale.setScalar(kind==='anc'?1.45:kind==='pena'?1.3:1.6)}
  else if(PIECE[data.k]&&GL.heroBody){mesh=partMesh(data.k);const bb=new THREE.Box3().setFromObject(mesh),sz=bb.getSize(new THREE.Vector3());mesh.scale.setScalar(.55/Math.max(sz.x,sz.y,sz.z));const c=bb.getCenter(new THREE.Vector3()).multiplyScalar(mesh.scale.x);mesh.position.sub(c);if(data.l>=4)mesh.traverse(o=>{if(o.isMesh){o.material.emissive.setHex(lvlColor(data.l));o.material.emissiveIntensity=.3}})}
  else if(data.k==='w'&&weaponProtos[data.t]){mesh=new THREE.Group();const w=weaponProtos[data.t].clone(true);const rm=[];w.traverse(n=>{if(n.userData.shell)rm.push(n)});rm.forEach(n=>n.parent.remove(n));w.position.set(0,0,0);w.quaternion.identity();w.traverse(o=>{if(o.isMesh){o.material=o.material.clone();if(data.l>=4&&o.material.emissive){o.material.emissive.setHex(lvlColor(data.l));o.material.emissiveIntensity=.4}}});const bb=new THREE.Box3().setFromObject(w),sz=bb.getSize(new THREE.Vector3());w.scale.setScalar(1.1/Math.max(sz.x,sz.y,sz.z));w.position.y=-.35;mesh.add(w);mesh.rotation.z=.5}
  else{mesh=(data.k==='w'?props.sk_blade:props.sk_shield).clone();mesh.traverse(o=>{if(o.isMesh&&data.l>=4){o.material=o.material.clone();if(o.material.emissive){o.material.emissive.setHex(lvlColor(data.l));o.material.emissiveIntensity=.4}}});mesh.rotation.z=data.k==='w'?.4:0}
@@ -3057,7 +3119,7 @@ function itemIcon0(it,big,sx){const col=lvlColor(it.l),kk=gK(it.l),glow=it.l>=1?
  return snap(o,w,h,col,glow)}
 function shieldIcon(it){const key='S'+it.t+'_'+it.l;if(ICON[key])return ICON[key];const col=lvlColor(it.l),kk=gK(it.l);const o=tintClone(shieldMeshes[SHIELDOF[it.t]].clone(true),it.l>=1?col:0,it.l>=1?.1+kk*.9:0);o.position.set(0,0,0);o.quaternion.identity();o.scale.setScalar(1);const p=new THREE.Group();p.add(o);p.rotation.y=.5;
  return ICON[key]=snap(p,2,3,col,it.l>=1?.1+kk*.8:0)}
-function stackIcon(kind){if(ICON[kind])return ICON[kind];if(kind==='pena')return ICON[kind]=featherIcon();if(MATS[kind]){const o=new THREE.Mesh(kind==='cor'?new THREE.IcosahedronGeometry(.22,1):cryGeo,new THREE.MeshStandardMaterial({color:MATS[kind].hex,emissive:MATS[kind].hex,emissiveIntensity:.8,roughness:.2}));o.rotation.y=.5;if(kind==='ess')o.scale.set(.8,1.3,.8);return ICON[kind]=snap(o,1,1,MATS[kind].hex,.35)}const o=kind==='anc'?new THREE.Mesh(cryGeo,ancMat):kind==='cry'?new THREE.Mesh(cryGeo,cryMat):potionMesh(kind==='hp'?0xd02a2a:0x2a5ad0);if(kind!=='cry'){o.rotation.y=.4}else o.rotation.y=.5;
+function stackIcon(kind){if(ICON[kind])return ICON[kind];if(GEM.DEF[kind]){const o=GEM.mesh(kind);const p=new THREE.Group();p.add(o);p.rotation.y=kind==='cor'?.12:.45;p.rotation.z=kind==='ess'?.35:kind==='pena'?-.7:0;return ICON[kind]=snap(p,1,1,GEM.DEF[kind].c,.32)}if(kind==='pena')return ICON[kind]=featherIcon();if(MATS[kind]){const o=new THREE.Mesh(kind==='cor'?new THREE.IcosahedronGeometry(.22,1):cryGeo,new THREE.MeshStandardMaterial({color:MATS[kind].hex,emissive:MATS[kind].hex,emissiveIntensity:.8,roughness:.2}));o.rotation.y=.5;if(kind==='ess')o.scale.set(.8,1.3,.8);return ICON[kind]=snap(o,1,1,MATS[kind].hex,.35)}const o=kind==='anc'?new THREE.Mesh(cryGeo,ancMat):kind==='cry'?new THREE.Mesh(cryGeo,cryMat):potionMesh(kind==='hp'?0xd02a2a:0x2a5ad0);if(kind!=='cry'){o.rotation.y=.4}else o.rotation.y=.5;
  return ICON[kind]=snap(o,1,1,kind==='anc'?0xff5a10:kind==='cry'?0x5fe8ff:kind==='hp'?0xff3020:0x3060ff,.35)}
 function featherIcon(){const cv=document.createElement('canvas');cv.width=cv.height=96;const x=cv.getContext('2d');x.translate(48,50);x.rotate(-.7);x.shadowColor='#ff8a30';x.shadowBlur=14;
  const gr=x.createLinearGradient(-34,0,34,0);gr.addColorStop(0,'#fff2c0');gr.addColorStop(.5,'#ffa040');gr.addColorStop(1,'#c02a08');x.fillStyle=gr;x.beginPath();x.moveTo(-36,0);x.quadraticCurveTo(0,-16,36,0);x.quadraticCurveTo(0,13,-36,0);x.fill();
@@ -3815,7 +3877,7 @@ function frame0(now){const raw=(now-last)/1000;last=now;const dt=Math.min(.05,ra
   if(!P.act)heroA.play(moving?(flying()?'Jump_Idle':'Running_A'):'Idle',false,0,.18)}
  const fT=flying()&&P.dead<=0?(moving?1.15:.6)+Math.sin(now*.0028)*.12:0;P.fy+=(fT-P.fy)*Math.min(1,dt*4);
  hero.position.set(P.pos.x+(P.kbx||0),P.fy+legLift+leapY,P.pos.z+(P.kbz||0));if(P.kbx||P.kbz){const f=Math.exp(-dt*10);P.kbx*=f;P.kbz*=f;if(Math.abs(P.kbx)+Math.abs(P.kbz)<.003)P.kbx=P.kbz=0}hero.rotation.y=lerpAng(hero.rotation.y,P.rot,Math.min(1,dt*16));hero.rotation.x+=(((flying()&&moving)?.17:0)-hero.rotation.x)*Math.min(1,dt*6);stepSpin(dt);
- heroA.mixer.update(hStop>0?dt*.06:dt);if(hStop>0)hStop-=dt;for(const [b,v] of boneFix)b.scale.copy(v);stepWings(dt,now);try{mpStep(dt,now)}catch(e){console.error("mp",e)}stepGlow(now);stepSetAura(dt,now);RZ.step(dt,now,!!hero&&hero.visible,emit);heroL.position.set(P.pos.x,2.6,P.pos.z+.6);
+ heroA.mixer.update(hStop>0?dt*.06:dt);if(hStop>0)hStop-=dt;for(const [b,v] of boneFix)b.scale.copy(v);stepWings(dt,now);try{mpStep(dt,now)}catch(e){console.error("mp",e)}stepGlow(now);stepSetAura(dt,now);RZ.step(dt,now,!!hero&&hero.visible,emit);GEM.tick(now);heroL.position.set(P.pos.x,2.6,P.pos.z+.6);
  if(P.eq.w.l>=3&&Math.random()<dt*(3+gK(P.eq.w.l)*30)){weaponMeshes[P.eq.w.t].getWorldPosition(tmpV);const c=hex3(lvlColor(P.eq.w.l));emit(tmpV.x+rnd(-.12,.12),tmpV.y+rnd(-.1,.7),tmpV.z+rnd(-.12,.12),0,rnd(.2,.6),0,c[0],c[1],c[2],rnd(.12,.22),.45,0,P.eq.w.l>=9?2:0)}
  for(const m of mons){
   const far=Math.abs(m.pos.x-P.pos.x)>55||Math.abs(m.pos.z-P.pos.z)>55;
@@ -3872,7 +3934,7 @@ function frame0(now){const raw=(now-last)/1000;last=now;const dt=Math.min(.05,ra
 
 resize();setRes(1);setShadow(2);setBloom(true);
 loadAll().then(()=>{
- rigGenerated();setupWorld();setupHero();setupNpc();setTimeout(()=>{try{glbLoadAll()}catch(e){console.error(e)}},300);if(location.search.includes('dbg'))window.__dbg={RZ,BAL,poder,forge,forgeReq,fChance,usePot,hurtPlayer,hitMon,newBounty,mZone,bountyPlan,bolts:()=>crescG,fsl:()=>fullSetLv(),hbn:()=>heroBones,mZone,bountyPlan,newBounty,ZK,GLS,glbSwap,SKICON,spawnMon,hero:()=>hero,TYPES,BOSSES,HID,HC,hidEnter,hidSpawnChest,hidSt,hidOpenChest,hidToggleDiary,trees,freeSpot,addDrop,qCur,claimQuest,recZone,rollGod,rollLegZ,sellOne,hy:()=>leapY,hr:()=>hero.rotation.y,cast,P,mons,killMon,drops,applyEquip,basePart,GL,toScreen,anim:()=>heroA.name,cur:()=>curNow,npc:()=>npc,setZoom:z=>zoom=z};applyEquip();
+ rigGenerated();setupWorld();setupHero();setupNpc();setTimeout(()=>{try{glbLoadAll()}catch(e){console.error(e)}},300);if(location.search.includes('dbg'))window.__dbg={GEM,RZ,BAL,poder,forge,forgeReq,fChance,usePot,hurtPlayer,hitMon,newBounty,mZone,bountyPlan,bolts:()=>crescG,fsl:()=>fullSetLv(),hbn:()=>heroBones,mZone,bountyPlan,newBounty,ZK,GLS,glbSwap,SKICON,spawnMon,hero:()=>hero,TYPES,BOSSES,HID,HC,hidEnter,hidSpawnChest,hidSt,hidOpenChest,hidToggleDiary,trees,freeSpot,addDrop,qCur,claimQuest,recZone,rollGod,rollLegZ,sellOne,hy:()=>leapY,hr:()=>hero.rotation.y,cast,P,mons,killMon,drops,applyEquip,basePart,GL,toScreen,anim:()=>heroA.name,cur:()=>curNow,npc:()=>npc,setZoom:z=>zoom=z};applyEquip();
  {const SP={1:[['minion',9],['ghoul',5],['archer',5],['acolyte',5]],2:[['warrior',8],['specter',4],['raider',6],['shaman',4]],3:[['brute',5],['revenant',6],['headsman',4],['shade',5]],4:[['fiend',6],['lich',4],['reaver',4],['colossus',3],['swarm',7]],...SPN};
   for(const z in SP){const Z=ZONES[z];const list=[];for(const[t,n]of SP[z])for(let i=0;i<n;i++)list.push(t);
    const groups=[];while(list.length){const g=[];const lead=list.splice(Math.floor(Math.random()*list.length),1)[0];g.push(lead);const sz=3+Math.floor(Math.random()*3);
