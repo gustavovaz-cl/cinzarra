@@ -1,0 +1,43 @@
+Cinzarra (protótipo) - créditos de assets
+
+Modelos 3D: KayKit Adventurers, KayKit Skeletons, KayKit Dungeon e KayKit Forest Nature Pack,
+de Kay Lousberg (www.kaylousberg.com). Licença: Creative Commons Zero (CC0).
+
+Texturas de partículas: Kenney Particle Pack, de Kenney (www.kenney.nl). Licença: CC0.
+
+Biblioteca: three.js r128 (licença MIT).
+
+Modelos do herói, do esqueleto e do cavaleiro morto-vivo (v6): originais do Cinzarra.
+ Imagens de conceito geradas com FLUX.1-schnell (Black Forest Labs, Apache 2.0) e malhas 3D com TRELLIS (Microsoft, MIT),
+ encaixadas no esqueleto e animações KayKit (CC0) por lib/autorig.js.
+
+- Corpo base do herói: Quaternius "Universal Base Characters" (CC0 1.0), https://quaternius.com
+- Animação do Ferreiro de Asas: Quaternius "Universal Animation Library" (CC0 1.0), Idle_Loop, https://quaternius.com
+Poly Haven (polyhaven.com), CC0: namaqualand_boulder_02, rock_moss_set_01, tree_stump_01, dead_tree_trunk_02, shrub_02, shrub_04, fern_02, grass_medium_01, fir_tree_01 (textura de casca).
+Sketchfab, hound: "Hell Hound" por Mehrus (CC Attribution) https://sketchfab.com/3d-models/23cc6fa23e6b41f49f3467986ca1e61e
+Sketchfab, boar: "fantasy boar animation" por Blam577895 (CC Attribution) https://sketchfab.com/3d-models/a9dd958971ea462fbaab621410c30748
+Sketchfab, spider: "Animated Spider" por shadocks (CC Attribution) https://sketchfab.com/3d-models/af87017501fc44e39a33c220f2435100
+Sketchfab, queen: "Fireborne Blight Queen" por HighPolyDensity (CC Attribution) https://sketchfab.com/3d-models/0f65f0ee9ae9425bb6154c4a95a9c62a
+Sketchfab, scorp: "giant scorpion animation" por Blam577895 (CC Attribution) https://sketchfab.com/3d-models/651c17e0a3784c0386790e5b7c565f1a
+Sketchfab, creep: "Creep Horror Creature" por 273736161717272 (CC Attribution) https://sketchfab.com/3d-models/854ef1c884d14838baed2667045d83ba
+Sketchfab, troll: "Troll" por sjunior3d (CC Attribution) https://sketchfab.com/3d-models/bceb1cb47186457c8571a23e6aff1b8e
+Sketchfab, ogre: "Mountain Orge" por Sam.Hendy (CC Attribution) https://sketchfab.com/3d-models/f18e6fb4a07b445095b5fcb5bec7fa7a
+Sketchfab, were: "Stylized Nightmarish Werewolf" por Stylized.Builder (CC Attribution) https://sketchfab.com/3d-models/53e21af08b8c495cb67a9fbd95750071
+Sketchfab, bear: "Realistic Animated Bear 3D Model" por WildMesh_3D (CC Attribution) https://sketchfab.com/3d-models/bffc3c87d2d148ff8533e1cc8a11c9f1
+Sketchfab, golem: "golem animation" por Blam577895 (CC Attribution) https://sketchfab.com/3d-models/golem-animation-decdf5dad619408f9ff02dbf23a19a87
+Sketchfab, gobghoul: "Goblin Ghoul" por rodrigobento (CC Attribution) https://sketchfab.com/3d-models/goblin-ghoul-a6c6fffee3d34823b6d87a7054782577
+Sketchfab, hooded: "Terrifying Hooded Horror Woman" por Purple.Point (CC Attribution) https://sketchfab.com/3d-models/terrifying-hooded-horror-woman-f59d17be392f4494a5b85d927df48ffd
+Sketchfab, vamp: "vampire animation" por Blam577895 (CC Attribution) https://sketchfab.com/3d-models/vampire-animation-037d2b5396c647959c57085ed727a71e
+Sketchfab, viper: "VIPER ANIMATION" por Blam577895 (CC Attribution) https://sketchfab.com/3d-models/viper-animation-79d05e372e7d4656bdfe4978f6640dbf
+Sketchfab, kraken: "KRAKEN ANIMATION" por Blam577895 (CC Attribution) https://sketchfab.com/3d-models/kraken-animation-70c3a1a68dac4026a5bae00d4b6dbf6b
+Sketchfab, crawler: "CRAWLER" por Blam577895 (CC Attribution) https://sketchfab.com/3d-models/crawler-3262f44d7dc048a98c3b024a7ef09f5d
+Sketchfab, prowler: "Prowler Dragon Variant Rig" por SuperKapoo913 (CC Attribution) https://sketchfab.com/3d-models/prowler-dragon-variant-rig-7ee71aaf323d426bbbdf28d73d55bbd9
+Sketchfab, hdemon: "HellDemon Reborn" por danielcr677 (CC Attribution) https://sketchfab.com/3d-models/helldemon-reborn-43e163c12f304a35b1f85476ca2549f6
+Sketchfab, mino: "Minotaur Berserker - Free Game-Ready Character" por Tim0 (CC Attribution) https://sketchfab.com/3d-models/minotaur-berserker-free-game-ready-character-42da47ae59574ed5a6b86b49734294cc
+Sketchfab, ashq: "Ashen Blight Queen" por HighPolyDensity (CC Attribution) https://sketchfab.com/3d-models/ashen-blight-queen-de91082047e64661992cfe386aef75af
+Sketchfab, dragonide: "dragonide animation" por Blam577895 (CC Attribution) https://sketchfab.com/3d-models/dragonide-animation-9f62ad2a1dbc4808aa64d2e9dbdbad2e
+Sketchfab, titan2: "Titan animation" por Blam577895 (CC Attribution) https://sketchfab.com/3d-models/titan-animation-a3836c39eca74cb69c1ea764449d0d68
+Sketchfab, monster: "Monster animation" por Blam577895 (CC Attribution) https://sketchfab.com/3d-models/monster-animation-e7059578b4e44e2795b71f13699969e9
+Sketchfab, night1: "Nightmare Creature 1#" por Rodolfoisreal1423 (CC Attribution) https://sketchfab.com/3d-models/nightmare-creature-1-9fb509d207d744babeb5d87a486f7de1
+Sketchfab, night3: "Nightmare Creature 3#" por Rodolfoisreal1423 (CC Attribution) https://sketchfab.com/3d-models/nightmare-creature-3-4b676ea02aba4690801188881d67c034
+Sketchfab, infernal: "Infernal Revenant" por DemonDogsRevenge666 (CC Attribution) https://sketchfab.com/3d-models/infernal-revenant-a781a2803d8e4da9af2a1a1c95077399
