@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<!--v37-raridade--><!--v38-gemas--><!--v44--><!--v45--><!--vida--><!--v46--><!--v47--><!--v48--><!--v49--><title>Cinzarra</title>
+<!--v37-raridade--><!--v38-gemas--><!--v44--><!--v45--><!--vida--><!--v46--><!--v47--><!--v48--><!--v49--><!--v50--><title>Cinzarra</title>
 <meta name="claude:search" content="Protótipo jogável de RPG de ação de fantasia em 3D no navegador, com câmera isométrica. O jogador controla um cavaleiro animado, clica para andar e atacar esqueletos, usa duas habilidades com efeitos de partículas, coleta itens e ouro, e forja equipamentos de +1 a +11. Tem contador de FPS sem trava de 60, taxa do monitor detectada, inventário e loja numa praça de pedra.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Alegreya+Sans:wght@400;700&display=swap" rel="stylesheet">
@@ -2696,17 +2696,84 @@ function glbPrep(k,g){const D=GLBM[k],sc=g.scene;sc.updateMatrixWorld(true);cons
  const s=B.getSize(new THREE.Vector3()),c=B.getCenter(new THREE.Vector3());let f=D.h/Math.max(.01,s.y);if(D.L)f=Math.min(f,D.L/Math.max(.01,s.x,s.z));
  let rs0=A.run&&RSP[A.run.name]?RSP[A.run.name]*f:0;if(rs0<D.h*.12&&A.run&&A.run!==A.idle)rs0=footSp(sc,A.run)*f;
  GLS[k]={g,A,f,rsp:rs0>D.h*.12?Math.min(rs0,D.h*3):D.h*.75,off:new THREE.Vector3(-c.x*f,-B.min.y*f+(D.y||0),-c.z*f),r:Math.max(s.x,s.z)*f*.5,h:s.y*f+(D.y||0),L:Math.max(s.x,s.z)*f}}
-function glbKit(m,T){const k=T.glb,S=GLS[k],root=new THREE.Group(),inner=THREE.SkeletonUtils.clone(S.g.scene),kk=T.hh?T.hh/S.h:1;inner.scale.setScalar(S.f*kk);inner.position.copy(S.off).multiplyScalar(kk);root.add(inner);const mats=[];let lt=-1,ld=.6;
+// ---------- v50: corpo inteiro dos bichos ----------
+// Cada bicho recebe, por cima da animação do modelo, uma camada de pose com peso: preparar, bater, passar do ponto e voltar.
+// Os ossos em cadeia chegam um depois do outro. MVR diz quais ossos são coluna, pescoço, braços, cauda e pernas de cada modelo.
+const MVR=(()=>{const mix={s:'mixamorigSpine mixamorigSpine1 mixamorigSpine2',n:'mixamorigNeck mixamorigHead',l:'mixamorigLeftArm mixamorigLeftForeArm mixamorigLeftHand',r:'mixamorigRightArm mixamorigRightForeArm mixamorigRightHand',a:'mixamorigLeftUpLeg mixamorigLeftLeg mixamorigLeftFoot',b:'mixamorigRightUpLeg mixamorigRightLeg mixamorigRightFoot'};
+ const bip=(p,x)=>Object.assign({s:`${p}Spine ${p}Spine1`,n:`${p}Neck1 ${p}Head`,l:`${p}L_UpperArm ${p}L_Forearm ${p}L_Hand`,r:`${p}R_UpperArm ${p}R_Forearm ${p}R_Hand`,a:`${p}L_Thigh ${p}L_Calf ${p}L_Foot`,b:`${p}R_Thigh ${p}R_Calf ${p}R_Foot`},x);
+ return{gobghoul:{...mix,k:.7},mino:{...mix,k:1.35,arm:1.3},ogre:{...mix,k:.6},infernal:{...mix,k:1.3,arm:1.3},
+ golem:bip('GOLEM__',{n:'GOLEM__Head',k:.6}),vamp:bip('VAMPIRE__',{k:.7,a:'',b:''}),dragonide:bip('DRAGONIDE__',{k:.55,a:'',b:'',t:'DRAGONIDE__Tail DRAGONIDE__Tail1 DRAGONIDE__Tail2 DRAGONIDE__Tail3 DRAGONIDE__Tail4 DRAGONIDE__Tail5'}),
+ night1:{s:'spine_2 spine_3 spine_4 spine_5',n:'Neck Head',l:'Upper_armL Bottom_armL HandL',r:'Upper_armR Bottom_armR HandR',a:'Upper_legL Bottom_low_legL FootL',b:'Upper_legR Bottom_low_legR FootR',k:.75},
+ troll:{s:'cave_troll_Spine1 cave_troll_Spine2 cave_troll_Spine3',n:'cave_troll_Hub003_dnu',l:'cave_troll_LArm1 cave_troll_LArm22 cave_troll_LArmPalm',r:'cave_troll_RArm1 cave_troll_RArm21 cave_troll_RArmPalm',a:'cave_troll_LLeg1 cave_troll_LLeg2 cave_troll_LLegAnkle',b:'cave_troll_RLeg1 cave_troll_RLeg2 cave_troll_RLegAnkle',k:.6},
+ night3:{s:'shest',n:'neck head',l:'arm_upL arm_botL handL',r:'arm_upR arm_botR handR',t:'tail1 tail2',c:'shroud1L shroud2L shroud1R shroud2R',k:.8,fly:1},
+ creep:{s:'Chest',n:'Neck Head',l:'Arm1L Arm2L',r:'Arm1R Arm2R',a:'Leg1L Leg2L Leg3L',b:'Leg1R Leg2R Leg3R',k:.95},
+ were:{s:'Spine Chest',n:'Nesk_2 Neck Head',l:'Upper_Arm_L Lower_arm_L Palm_L',r:'Upper_Arm_R Lower_arm_R Palm_R',t:'Tail_1 Tail_2 Tail_3',k:.75},
+ monster:{s:'spine chest',n:'head',l:'L_arm L_elbow L_wrist',r:'R_arm R_elbow R_wrist',a:'L_leg L_knee L_ankle',b:'R_leg R_knee R_ankle',k:1},
+ titan2:{s:'Spine1_M Chest_M',n:'Neck_M Head_M',l:'Shoulder_L Elbow_L Wrist_L',r:'Shoulder_R Elbow_R Wrist_R',k:.6},
+ hooded:{s:'Spine02 Spine01 Spine',n:'neck Head',l:'LeftArm LeftForeArm LeftHand',r:'RightArm RightForeArm RightHand',k:1.1,arm:1.1,fly:1},
+ hdemon:{k:.7},kraken:{s:'KRAKEN__Spine',n:'KRAKEN__Neck KRAKEN__Head',t:'KRAKEN__Tail KRAKEN__Tail1 KRAKEN__Tail2 KRAKEN__Tail3',k:.6,q:.6},
+ hound:{n:'Neck Head',t:'Tail1 Tail2 Tail3 Tail4 Tail5 Tail6',c:'Chain1 Chain2 Chain3',k:1,q:.9,yaw:Math.PI/2},boar:{s:'Spine_Lower Spine_Upper',n:'Neck Head',t:'Tail_01 Tail_02',k:.7,q:.8},
+ bear:{s:'RigSpine1 RigSpine2 RigChest',n:'RigNeck1 RigNeck2 RigHead',t:'RigTail1 RigTail2',k:.45,q:.45},queen:{n:'Head',t:'Abdomen',k:.7,q:.45},ashq:{n:'Head',t:'Abdomen',k:.7,q:.45},
+ spider:{k:.8,q:.4},scorp:{t:'GIANT_SCORPION_TAIL_A GIANT_SCORPION_TAIL_B GIANT_SCORPION_TAIL_C GIANT_SCORPION_TAIL_D',k:.6,q:.5,tk:.5},viper:{k:.5,q:.35},
+ crawler:{s:'Bone004 Bone005 Bone006',n:'Bone007 Bone008',k:.7,q:.5,yaw:-Math.PI/2},prowler:{s:'Spine Torso',n:'Neck Head',t:'TailBase Tail1 Tail2 Tail3 Tail4 Tail5 Tail6',l:'Wing1L Wing2L',r:'Wing1R Wing2R',k:1,q:.8,fly:1}}})();
+// eixos do corpo (direita, cima, frente) escritos no espaço do pai de cada osso, na pose parada
+function movPrep(k,S){const M=MVR[k];if(!M||S.mv)return S.mv;const sc=THREE.SkeletonUtils.clone(S.g.scene);if(S.A.idle){const mx=new THREE.AnimationMixer(sc);mx.clipAction(S.A.idle).play();mx.update(.01)}sc.updateMatrixWorld(true);
+ const by={},q=new THREE.Quaternion(),yaw=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),-(M.yaw||0));sc.traverse(o=>{if(!o.isBone&&!o.isObject3D)return;const n=o.name.replace(/_\d+$/,'');if(!by[n])by[n]=o});const G={},wp=o=>o.getWorldPosition(new THREE.Vector3()).applyQuaternion(yaw.clone().invert());
+ for(const g of'snlrabtc')G[g]=(M[g]||'').split(' ').filter(Boolean).map(n=>by[n]).filter(Boolean).map(o=>{o.parent.getWorldQuaternion(q).invert();const ax=(x,y,z)=>new THREE.Vector3(x,y,z).applyQuaternion(yaw).applyQuaternion(q);return{n:o.name,x:ax(1,0,0),y:ax(0,1,0),z:ax(0,0,1),w:wp(o)}});
+ const leg=L=>{if(L.length<3)return null;const[a,b,c]=L.map(o=>o.w),t=Math.hypot(b.y-a.y,b.z-a.z),s=Math.hypot(c.y-b.y,c.z-b.z);return{t:t*S.f,s:s*S.f,pt:Math.atan2(b.z-a.z,a.y-b.y),ps:Math.atan2(b.z-c.z,b.y-c.y)}};
+ return S.mv={G,M,la:leg(G.a),lb:leg(G.b)}}
+const MVC=['lean','tw','ro','np','ny','aL','aR','oL','oR','eL','eR','tp','ty','cr','bz','bp','by','br'],MVQ=new THREE.Quaternion();
+function movKit(k,S,inner,piv,kk){const V=movPrep(k,S);if(!V)return null;const by={};inner.traverse(o=>{if(!by[o.name])by[o.name]=o});const G={},all=[];
+ for(const g in V.G)G[g]=V.G[g].map(o=>{const b=by[o.n];if(!b)return null;const e={b,x:o.x,y:o.y,z:o.z,q:new THREE.Quaternion(),l:[0,0,0]};all.push(e);return e}).filter(Boolean);
+ if(V.M.yaw){const u=new THREE.Group();piv.remove(inner);piv.add(u);u.add(inner);u.rotation.y=V.M.yaw}const M=V.M,K=M.k,H=S.h*kk,Lz=Math.max(S.L*kk*.5,H*.4),W={},p={},v={};for(const c of MVC)W[c]=p[c]=v[c]=0;let on=false,act=null,t=Math.random()*9,sp=0,ry=null,rv=0,hp=null,ph=0,die=0;
+ const add=(o,x,y,z)=>{if(x)o.b.quaternion.premultiply(MVQ.setFromAxisAngle(o.x,x));if(y)o.b.quaternion.premultiply(MVQ.setFromAxisAngle(o.y,y));if(z)o.b.quaternion.premultiply(MVQ.setFromAxisAngle(o.z,z))};
+ // cada osso da cadeia segue o anterior com atraso
+ const chain=(L,x,y,z,f,grow)=>{const n=L.length;if(!n)return;let a=x/n,b=y/n,c=z/n;for(let i=0;i<n;i++){const o=L[i],q=o.l;q[0]+=(a-q[0])*f;q[1]+=(b-q[1])*f;q[2]+=(c-q[2])*f;a=q[0];b=q[1];c=q[2];const w=grow?1+i*grow:1;add(o,a*w,b*w,c*w)}};
+ const knee=(L,D,a)=>{if(L.length<3||!D||a<.004)return 0;add(L[0],-a,0,0);add(L[1],2*a,0,0);add(L[2],-a,0,0);return D.t*(Math.cos(D.pt)-Math.cos(D.pt+a))+D.s*(Math.cos(D.ps)-Math.cos(D.ps+a))};
+ const undo=()=>{if(on){for(const o of all)o.b.quaternion.copy(o.q);on=false}};
+ return{undo,hz:()=>act,atk(d){const r=Math.random();act={t:0,d,h:.48,k:M.q?0:r<.38?1:r<.76?2:3,s:r<.38?1:-1,hit:0}},
+  // tempo do clipe: segura na preparação e acelera no golpe, sem mudar a hora em que o dano sai
+  warp(){if(!act)return 1;const u=act.t/act.d;return u<act.h*.75?.8:u<act.h?1.6:1},
+  die(){act=null;die=.001},live(){die=0},
+  pre(m,dt,dx,dz,dist){// o que o corpo quer fazer agora
+   const h=m.kH*m.sc,big=m.boss?1:Math.min(1,Math.max(0,(h-2.2)/2.5));sp+=((m.mv||0)-sp)*Math.min(1,dt*7);const acc=((m.mv||0)-sp);
+   const r=m.g.rotation.y;if(ry===null)ry=r;let dr=r-ry;dr=Math.atan2(Math.sin(dr),Math.cos(dr));ry=r;rv+=(Math.max(-6,Math.min(6,dr/Math.max(dt,.004)))-rv)*Math.min(1,dt*9);
+   for(const c of MVC)W[c]=0;const run=Math.min(1,sp/3);
+   W.lean=run*.10+acc*.05;W.ro=-rv*.03;W.tw=rv*.03;W.ny=rv*.07;W.ty=-rv*.12;W.br=-rv*.02*(M.fly?1.6:1);W.bp=(M.fly?.10:.03)*run+acc*.03;
+   if(!m.aggro&&!act&&dist<15&&!M.q){let a=Math.atan2(dx,dz)-r;a=Math.atan2(Math.sin(a),Math.cos(a));if(Math.abs(a)<1.9)W.ny+=Math.max(-.8,Math.min(.8,a))}
+   if(m.aggro&&!act&&sp<.4)W.cr+=.12;
+   if(act){if(m.slamT)act.k=M.q?0:3,act.h=.62;act.t+=dt;const u=act.t/act.d/act.h,s=act.s,A=K*(1+big*.12),R=(M.arm||.45)*A;
+    if(u<.72){const e=Math.min(1,u/.5);if(act.k===3){W.lean-=.34*A*e;W.np-=.2*A*e;W.aL=W.aR=1.5*R*e;W.oL=W.oR=.25*R;W.eL=W.eR=.7*R*e;W.cr=.1*e}else if(act.k){W.tw+=-s*.62*A*e;W.lean-=.12*A*e;W.ny+=s*.5*A*e;W.ro+=s*.12*A;W[s>0?'aR':'aL']=1.25*R*e;W[s>0?'oR':'oL']=.7*R*e;W[s>0?'eR':'eL']=.8*R*e;W[s>0?'aL':'aR']=-.4*R*e;W.cr=.34*e}
+     W.bz=-.10*A*e;W.tp=.25*A;W.ty+=s*.5*A*e;if(M.q){W.bp=-.30*M.q*e;W.np-=.35*A*e;W.bz=-.16*M.q*e;W.tp=-.3*A*e}}
+    else if(u<1.12){if(act.k===3){W.lean+=.62*A;W.np+=.15*A;W.aL=W.aR=-.15*R;W.eL=W.eR=-.1*R;W.cr=.42}else if(act.k){W.tw+=s*.72*A;W.lean+=.30*A;W.ny-=s*.45*A;W.ro-=s*.10*A;W[s>0?'aR':'aL']=.45*R;W[s>0?'oR':'oL']=-.6*R;W[s>0?'aL':'aR']=-.5*R;W.cr=.30}
+     W.bz=.26*A;W.ty-=s*.6*A;if(M.q){W.bp=.13*M.q;W.np+=.30*A;W.bz=.42*M.q;W.tp=.35*A}
+     if(!act.hit&&u>.94){act.hit=1;if(m.boss||big>.35){const f=r,z=h*.42+Math.min(1.6,h*.2),n=Math.round(10+big*16);for(let i=0;i<n;i++){const q=act.k===3?Math.random()*6.28:f+(i/n-.5)*2.2,l=act.k===3?rnd(.2,.9):z*rnd(.85,1.15),x0=m.pos.x+(act.k===3?Math.sin(f)*z:0),z0=m.pos.z+(act.k===3?Math.cos(f)*z:0);emit(x0+Math.sin(q)*l,.15,z0+Math.cos(q)*l,Math.sin(q)*rnd(1,3),rnd(.3,1.3),Math.cos(q)*rnd(1,3),.045,.04,.034,rnd(.7,1.5)*(.6+big),rnd(.4,.75),-.4,6,rnd(-1,1))}if(dist<14)shake(.05+.12*big,.22)}}}
+    if(u>1.12&&act.t>act.d*.86)act=null}
+   // apanhar: o corpo cede para trás e volta
+   if(hp!==null&&m.hp<hp&&!m.dead){const I=Math.min(1,.4+5*(hp-m.hp)/m.max)*(1-big*.62),s=Math.random()<.5?1:-1;v.lean-=4.6*I;v.np-=3.4*I;v.tw+=s*4.2*I;v.ro-=s*2*I;v.bz-=1.5*I;v.aL+=2.5*I*Math.random();v.aR+=2.5*I*Math.random();if(M.q){v.bp-=2.2*I;v.br+=s*2*I}}hp=m.hp;
+   // passo pesado: poeira e chão tremendo de leve
+   if(big>.35&&!M.fly&&sp>.5){ph+=sp*dt/(h*.5);if(ph>=1){ph-=1;const s=(act?.5:1)*(Math.random()<.5?1:-1);for(let i=0;i<5;i++)emit(m.pos.x+Math.cos(r)*s*h*.13+rnd(-.2,.2),.12,m.pos.z-Math.sin(r)*s*h*.13+rnd(-.2,.2),rnd(-.8,.8),rnd(.2,.7),rnd(-.8,.8),.045,.04,.034,rnd(.6,1.2)*(.6+big),rnd(.5,.9),-.2,6,rnd(-1,1));if(dist<11&&shakeT<=0)shake(.035*big,.12)}}},
+  post(dt){t+=dt;for(const o of all)o.q.copy(o.b.quaternion);on=true;
+   if(die){die=Math.min(1,die+dt*1.7);for(const c of MVC)W[c]=0;W.lean=.5*K;W.np=.4*K;W.cr=.5;W.aL=W.aR=-.2}
+   const w=act?15:9,n=Math.max(1,Math.ceil(dt*75)),h=dt/n;for(const c of MVC){let x=p[c],y=v[c];const g=W[c];for(let i=0;i<n;i++){y+=((g-x)*w*w-1.15*w*y)*h;x+=y*h}p[c]=x;v[c]=y}
+   const br=Math.sin(t*1.5),f=1-Math.exp(-dt*26),ft=1-Math.exp(-dt*15),run=Math.min(1,sp/3),i1=(1-run)*(act?.2:1);
+   chain(G.s,p.lean+br*.035*i1,p.tw+Math.sin(t*.55)*.05*i1,p.ro+Math.sin(t*.8)*.025*i1,f);chain(G.n,p.np-p.lean*.45+br*.03*i1,p.ny-p.tw*.35+Math.sin(t*.43)*.14*i1,-p.ro*.6,f);
+   if(G.l.length){const L=G.l,R=G.r,b=br*.03*i1;add(L[0],-p.aL-b,0,p.oL+b);if(L[1])chain(L.slice(1),-p.eL,0,0,f);add(R[0],-p.aR-b,0,-p.oR-b);if(R[1])chain(R.slice(1),-p.eR,0,0,f)}
+   const tk=M.tk||1;chain(G.t,p.tp*tk,(p.ty-p.tw*.8+Math.sin(t*1.6)*.28*(1-run*.5))*tk,0,ft,.12);chain(G.c,-p.lean*.8-run*.35+Math.sin(t*2.1)*.12,Math.sin(t*1.7)*.1,0,ft);
+   const c=Math.max(0,p.cr)*(1-run*.8);let dn=0;if(c>.004){const a=knee(G.a,V.la,c),b=knee(G.b,V.lb,c);dn=Math.min(a||b,b||a)*kk;if(!G.a.length&&!M.q)dn=0}
+   const b=p.bp;piv.rotation.set(b,0,p.br);piv.position.set(0,-dn+(M.q?Math.abs(Math.sin(b))*Lz*.72:0),p.bz*H)}}}
+
+function glbKit(m,T){const k=T.glb,S=GLS[k],root=new THREE.Group(),inner=THREE.SkeletonUtils.clone(S.g.scene),kk=T.hh?T.hh/S.h:1;inner.scale.setScalar(S.f*kk);inner.position.copy(S.off).multiplyScalar(kk);const piv=new THREE.Group();piv.rotation.order='YXZ';root.add(piv);piv.add(inner);const MV=movKit(k,S,inner,piv,kk);const mats=[];let lt=-1,ld=.6;
  const tint=T.gtint!=null?new THREE.Color(1,1,1).lerp(new THREE.Color(T.gtint),m.boss?.5:.35):null,emi=m.boss?(T.gemi||0):0;
  inner.traverse(o=>{if(o.isMesh&&!o.isSkinnedMesh&&/Plane/i.test(o.name)){o.visible=false;return}if(o.isMesh){o.material=Array.isArray(o.material)?o.material.map(x=>x.clone()):o.material.clone();for(const mt of[].concat(o.material)){if(tint&&mt.color)mt.color.multiply(tint);if(mt.emissive&&!mt.emissiveMap)mt.emissive.setHex(emi);if(mt.metalness>.5)mt.metalness=.3;if(mt.transparent){mt.transparent=false;mt.alphaTest=.5;mt.depthWrite=true;mt.opacity=1}mats.push(mt)}o.castShadow=true;o.frustumCulled=false;if(!o.isSkinnedMesh)o.userData.olk=1}});
  const mixer=new THREE.AnimationMixer(inner),act={};const get=c=>c?(act[c.name]||(act[c.name]=mixer.clipAction(c))):null;const runA=get(S.A.run);let cur=null,deadT=-1;
- const bob=GLBM[k].bob||0,by0=inner.position.y,bz0=inner.position.z;let bt=Math.random()*9;const A={name:'',mixer:{update(dt){mixer.update(dt);if(bob){bt+=dt;inner.position.y=by0+(Math.sin(bt*2.2)*.5+.5)*bob*kk;inner.rotation.z=Math.sin(bt*1.3)*.06}if(lt>=0){lt+=dt;const q=Math.min(1,lt/ld);let w,f;if(q<.32){const u=Math.sin(q/.32*Math.PI/2);w=-.26*u;f=-.12*u}else if(q<.52){const u=(q-.32)/.2,e=1-Math.pow(1-u,3);w=-.26+.86*e;f=-.12+.6*e}else{const u=(q-.52)/.48,e=u*u*(3-2*u);w=.6*(1-e);f=.48*(1-e)}inner.rotation.x=w;inner.position.z=bz0+f*kk;if(q>=1){lt=-1;inner.rotation.x=0;inner.position.z=bz0}}if(deadT>=0&&deadT<1){deadT=Math.min(1,deadT+dt*1.4);root.rotation.z=deadT*1.45;root.position.y=-deadT*.15}}},
+ const bob=GLBM[k].bob||0,by0=inner.position.y,bz0=inner.position.z;let bt=Math.random()*9;const A={name:'',mv:MV,mixer:{update(dt){if(MV)MV.undo();mixer.update(MV?dt*MV.warp():dt);if(MV)MV.post(dt);if(bob){bt+=dt;inner.position.y=by0+(Math.sin(bt*2.2)*.5+.5)*bob*kk;inner.rotation.z=Math.sin(bt*1.3)*.06}if(lt>=0){lt+=dt;const q=Math.min(1,lt/ld);let w,f;if(q<.32){const u=Math.sin(q/.32*Math.PI/2);w=-.26*u;f=-.12*u}else if(q<.52){const u=(q-.32)/.2,e=1-Math.pow(1-u,3);w=-.26+.86*e;f=-.12+.6*e}else{const u=(q-.52)/.48,e=u*u*(3-2*u);w=.6*(1-e);f=.48*(1-e)}if(!MV){inner.rotation.x=w;inner.position.z=bz0+f*kk}if(q>=1){lt=-1;if(!MV){inner.rotation.x=0;inner.position.z=bz0}}}if(deadT>=0&&deadT<1){deadT=Math.min(1,deadT+dt*1.15);const e=deadT<.35?0:Math.pow((deadT-.35)/.65,2);root.rotation.z=e*1.45;root.position.y=-e*.15}}},
   spd(v,sc){if(cur&&cur===runA){const want=v/(S.rsp*kk*(sc||1));cur.timeScale=Math.min(2.2,Math.max(.35,want))}},
   play(name,once=false,dur=0){if(A.name===name&&!once)return 0;const st0=/Death|Spawn|Hit|Attack|Punch|Chop|Slash|Shoot|Cast|Slice|Stab/.test(name)?1:0;if(!once&&!st0&&cur&&deadT<0&&lt<0){const c0=/Run|Walk/.test(name)?S.A.run:S.A.idle;if(c0&&cur===get(c0)&&cur.isRunning()){A.name=name;return 0}}A.name=name;const st=/Death/.test(name)?'death':/Spawn/.test(name)?'spawn':/Hit/.test(name)?'hit':/Attack|Punch|Chop|Slash|Shoot|Cast|Slice|Stab/.test(name)?'atk':/Run|Walk/.test(name)?'run':'idle';
-   root.rotation.z=0;root.position.y=0;deadT=-1;
+   root.rotation.z=0;root.position.y=0;deadT=-1;if(MV){MV.undo();if(st==='death')MV.die();else MV.live()}
    let c=st==='atk'?S.A.atk[Math.floor(Math.random()*S.A.atk.length)]:st==='death'?S.A.death:st==='hit'?S.A.hit:st==='run'?S.A.run:S.A.idle;
    if(st==='atk'&&!S.A.atk.length){lt=0;ld=dur||.7;c=S.A.idle}if(st==='spawn')c=S.A.idle;if(st==='death'&&!c){deadT=0;c=S.A.idle}if(!c)c=S.A.idle;const a=get(c);if(!a)return once?(dur||.6):0;
-   let d=c.duration;if(st==='atk'&&S.A.atk.length){const want=Math.min(1.7,Math.max(.8,d,dur));a.timeScale=d/want;d=want}else if(st==='run')a.timeScale=1;else if(st==='idle'||st==='spawn')a.timeScale=(GLBM[k].an.is||1);else if(st==='hit'){a.timeScale=d/Math.min(d,.45);d=Math.min(d,.45)}else a.timeScale=1;if(st==='atk'&&!S.A.atk.length){d=ld;a.timeScale=GLBM[k].an.is||1;if(cur!==a){a.reset();a.setLoop(THREE.LoopRepeat,Infinity);a.enabled=true;a.setEffectiveWeight(1);if(cur)a.crossFadeFrom(cur,.15,false);a.play();cur=a}setTimeout(()=>{if(A.name===name){A.name='';A.play('Idle')}},d*1000);return d}
+   let d=c.duration;if(st==='atk'&&S.A.atk.length){const want=Math.min(1.7,Math.max(.8,d,dur));a.timeScale=d/want;d=want}else if(st==='run')a.timeScale=1;else if(st==='idle'||st==='spawn')a.timeScale=(GLBM[k].an.is||1);else if(st==='hit'){a.timeScale=d/Math.min(d,.45);d=Math.min(d,.45)}else a.timeScale=1;if(st==='atk'&&MV)MV.atk(S.A.atk.length?d:ld);if(st==='atk'&&!S.A.atk.length){d=ld;a.timeScale=GLBM[k].an.is||1;if(cur!==a){a.reset();a.setLoop(THREE.LoopRepeat,Infinity);a.enabled=true;a.setEffectiveWeight(1);if(cur)a.crossFadeFrom(cur,.15,false);a.play();cur=a}setTimeout(()=>{if(A.name===name){A.name='';A.play('Idle')}},d*1000);return d}
    a.reset();a.setLoop(once||st==='death'?THREE.LoopOnce:THREE.LoopRepeat,once?1:Infinity);a.clampWhenFinished=st==='death';a.enabled=true;a.setEffectiveWeight(1);
    if(cur&&cur!==a)a.crossFadeFrom(cur,.15,false);a.play();cur=a;
    if(once&&st!=='death'){const back=d;setTimeout(()=>{if(cur===a&&A.name===name){A.name='';A.play('Idle')}},back*1000)}
@@ -5271,7 +5338,7 @@ function frame0(now){const raw=(now-last)/1000;last=now;const dt=Math.min(.05,ra
   /*v32b-ataque*/if(st&&!(m.lock>0)){m.A.play(st,false,0,.2);if(m.A.spd)m.A.spd(m.mv||0,m.sc)}
   {const[ccx,ccz]=cityPos(regionAt(m.pos.x,m.pos.z)),qx=m.pos.x-ccx,qz=m.pos.z-ccz,mr=Math.hypot(qx,qz)||1;if(mr<SAFE+1.5){m.pos.x=ccx+qx/mr*(SAFE+1.5);m.pos.z=ccz+qz/mr*(SAFE+1.5)}}
   m.g.position.set(m.pos.x+(m.kbx||0),0,m.pos.z+(m.kbz||0));if(m.kbx||m.kbz){const f=Math.exp(-dt*11);m.kbx*=f;m.kbz*=f;if(Math.abs(m.kbx)+Math.abs(m.kbz)<.003)m.kbx=m.kbz=0}
-  if(!far&&m.g.visible){m.A.mixer.update(m.hs>0?dt*.06:dt);if(m.hs>0)m.hs-=dt}
+  if(!far&&m.g.visible){if(m.A.mv)m.A.mv.pre(m,dt,dx,dz,dist);m.A.mixer.update(m.hs>0?dt*.06:dt);if(m.hs>0)m.hs-=dt}
   if(m.flash>0){m.flash-=dt;if(m.kit!=='glb')for(const mt of m.mats)if(mt.emissive)mt.emissive.setHex(m.flash>0?0x140603:m.baseE)}
   if(m.elite&&!far&&Math.random()<dt*20)emit(m.pos.x+rnd(-.8,.8),rnd(.1,.4),m.pos.z+rnd(-.8,.8),0,rnd(.6,1.6),0,1,.2,.1,rnd(.6,1),.8,0,2);
   if(m.boss){m.beam.position.set(m.pos.x,30,m.pos.z);m.beam.visible=Math.hypot(m.pos.x-P.pos.x,m.pos.z-P.pos.z)>14;if(Math.random()<dt*40){const C=hex3(m.bdef.beam);emit(m.pos.x+rnd(-1.2,1.2),rnd(.1,.5),m.pos.z+rnd(-1.2,1.2),0,rnd(1,3),0,C[0],C[1],C[2],rnd(.8,1.4),1,0,2)}}
