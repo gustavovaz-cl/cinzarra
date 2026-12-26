@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<!--v37-raridade--><!--v38-gemas--><!--v44--><!--v45--><!--v46--><title>Cinzarra</title>
+<!--v37-raridade--><!--v38-gemas--><!--v44--><!--v45--><!--v46--><!--v47--><title>Cinzarra</title>
 <meta name="claude:search" content="Protótipo jogável de RPG de ação de fantasia em 3D no navegador, com câmera isométrica. O jogador controla um cavaleiro animado, clica para andar e atacar esqueletos, usa duas habilidades com efeitos de partículas, coleta itens e ouro, e forja equipamentos de +1 a +11. Tem contador de FPS sem trava de 60, taxa do monitor detectada, inventário e loja numa praça de pedra.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Alegreya+Sans:wght@400;700&display=swap" rel="stylesheet">
@@ -742,7 +742,7 @@ function addEx(it,ch){if(it.k!=='x'&&Math.random()<ch*.12)return RZ.anc(it,it.k=
 function stats(){const l=P.lvl,wg=wingsOn()?1:0,sb=setB();const _r=stats0(l,wg);const sr=sb>=0?SETRANK[sb]:-1;{const dm=(1+.1*exN('dmg'))*(1+(sr>0?sr*.025:0));for(const q of['dmg','pmin','pmax','mmin','mmax'])_r[q]*=dm}_r.def*=(1+.08*exN('def'))*(1+(sr>=0?.05+sr*.04:0));{const b=drgPetB();if(b){for(const q of['dmg','pmin','pmax','mmin','mmax','def'])_r[q]*=1+b;_r.hpMax*=1+b}}_r.hpMax=Math.round(_r.hpMax*(1+.05*exN('hp')));_r.aspd/=1+.08*exN('spd');_r.crit=.12+.08*exN('crit')+(wty().crit||0);_r.sb=sb;return _r}
 const CLS={g:{n:'Guerreiro',d:'Força e armas. Muita vida e golpes físicos pesados.',base:{str:28,agi:20,vit:22,ene:8},ppl:5,hv:3.2,hl:6,mv:1.2,sk:['Giro de Lâmina','Onda Flamejante']},
  a:{n:'Arcanista',d:'Energia e magia. Ataca de longe com raios arcanos; menos vida.',base:{str:12,agi:18,vit:16,ene:32},ppl:5,hv:2.2,hl:4,mv:2.4,sk:['Nova Gélida','Torrente Arcana']},
- l:{n:'Lâmina Arcana',d:'Híbrido de Força e Energia. Golpe físico e magia, combo a cada 3 golpes, 7 pontos por nível.',base:{str:22,agi:18,vit:18,ene:20},ppl:7,hv:2.7,hl:5,mv:1.7,sk:['Giro de Lâmina','Torrente Arcana']}};
+ l:{n:'Lâmina Arcana',d:'Híbrido de Força e Energia. Golpe físico e magia, combo a cada 3 golpes, 7 pontos por nível.',base:{str:22,agi:18,vit:18,ene:20},ppl:7,hv:2.7,hl:5,mv:1.7,sk:['Crescente Espectral','Lança Astral']}};
 const cls=()=>CLS[P.cls]||CLS.g;
 function stats0(l,wg){const c=cls(),k=P.cls||'g',wv=itemVal(P.eq.w),wd=1+wingDm(P.eq.x);let pmin,pmax,mmin,mmax;
  if(k==='a'){pmin=P.str/8+l*.5;pmax=P.str/5+l*.5;mmin=P.ene/5+l;mmax=P.ene/3.2+l}
@@ -2532,7 +2532,7 @@ function glbKit(m,T){const k=T.glb,S=GLS[k],root=new THREE.Group(),inner=THREE.S
 let warmN=0;
 function perfWarm(){if(!hero||typeof R==='undefined')return;const t0=performance.now();let nd=[];const vis=[];
  try{const show=o=>{if(o&&!o.visible){o.visible=true;vis.push(o)}};
-  FX2.warm.forEach(show);REGG.forEach(show);for(const k of CHUNKS)show(k.im);for(const m of mons)show(m.g);for(const o of decals)show(o.m);
+  FX2.warm.forEach(show);LAM.warm.forEach(show);REGG.forEach(show);for(const k of CHUNKS)show(k.im);for(const m of mons)show(m.g);for(const o of decals)show(o.m);
   const n0=drops.length,x=P.pos.x,z=P.pos.z,c=P.cls||'g';
   for(const k of['gold','hp','mp','cry','anc',...Object.keys(MATS)])addDrop(k,x,z,k==='gold'?1:undefined);
   for(const l of[0,5,11])for(const k of['w','o',...ARMK])addDrop('eq',x,z,{id:-1,k,t:k==='w'?P.eq.w.t:0,l,c});
@@ -2962,8 +2962,12 @@ const SKD={
  meteoro:{n:'Chuva de Meteoros',lv:10,mp:30,cd:6,k:'m',c:'#ff8a3a',ic:'<circle cx="24" cy="26" r="7"/><path d="M19 21L6 8M24 19L14 5M17 27L4 18"/>',d:'Meteoros caem sobre a área escolhida.'},
  raios:{n:'Tempestade de Raios',lv:20,mp:40,cd:8,k:'m',c:'#c8e6ff',ic:'<path d="M22 3L10 22h9l-3 15 14-21h-9z"/>',d:'Raios caem em até 8 inimigos por perto.'},
  inferno:{n:'Círculo Infernal',lv:30,mp:55,cd:12,k:'m',c:'#ff5a1a',ic:'<circle cx="20" cy="22" r="13"/><path d="M20 10c-5 6 3 8-2 14M26 14c-3 4 2 6-1 10M14 15c-2 4 2 6 0 9"/>',d:'Anel de fogo no chão que queima por 4 s.'}};
+// Lâmina Arcana: série própria; o dano segue o caminho (físico ou mágico)
+const lamK=()=>P.path==='m'?'m':P.path==='w'?'p':P.ene>P.str?'m':'p';
+[['crescente','Crescente Espectral',1,12,1.6,'Lança três meias-luas de energia em leque à frente.'],['lanca','Lança Astral',1,20,4.5,'Forma uma lança de energia que atravessa todos em linha.'],['passo','Passo Cortante',10,26,6,'Some e reaparece cortando até 6 inimigos por perto.'],['danca','Dança das Lâminas',20,38,9,'Oito espadas orbitam você e caçam os inimigos.'],['queda','Queda da Grande Lâmina',30,52,12,'Puxa os inimigos, uma espada gigante cai e lâminas brotam do chão.']].forEach(([id,n,lv,mp,cd,d])=>{SKD[id]={n,lv,mp,cd,c:'#4de8c8',ic:'',d,get k(){return lamK()}}});
+const SKL=['crescente','lanca','passo','danca','queda'];
 const SKW=['giro','onda','sismo','furia','investida'],SKM=['nova','torrente','meteoro','raios','inferno'];
-function skList(){if(P.cls==='a')return SKM;if(P.cls==='l'){if(P.path==='w')return SKW;if(P.path==='m')return SKM;return['giro','torrente']}return SKW}
+function skList(){if(P.cls==='a')return SKM;return P.cls==='l'?SKL:SKW}
 function startSpin(dur,turns,col){P.spin={t:0,dur,turns,col:hex3(col),la:null}}
 function stepSpin(dt){const S=P.spin;if(!S)return;if(P.dead>0){P.spin=null;return}S.t+=dt;const f=Math.min(1,S.t/S.dur),e=S.turns<3?1-Math.pow(1-f,1.6):f,ang=P.rot-S.turns*6.2832*e;hero.rotation.y=ang;
  const a0=S.la===null?ang+.5:S.la,n=Math.max(2,Math.ceil(Math.abs(a0-ang)/.12)),C=S.col,x=P.pos.x,z=P.pos.z,y0=hero.position.y;
@@ -2972,7 +2976,7 @@ function stepSpin(dt){const S=P.spin;if(!S)return;if(P.dead>0){P.spin=null;retur
 let leapY=0,shakeT=0,shakeA=0,shakeD=1;function shake(a,d){shakeA=a;shakeT=shakeD=d}
 function stepLeap(dt){const L=P.leap;if(!L){leapY+=(0-leapY)*Math.min(1,dt*20);return}if(P.dead>0){P.leap=null;leapY=0;return}L.t+=dt;if(L.t<L.w){if(L.h>.5)leapY=-.22*Math.sin(Math.PI*L.t/L.w);return}if(!L.g){L.g=1;L.go&&L.go()}
  const f=Math.min(1,(L.t-L.w)/L.fl),e=L.h<.5?1-Math.pow(1-f,2):f;P.pos.set(L.sx+(L.ex-L.sx)*e,0,L.sz+(L.ez-L.sz)*e);leapY=4*L.h*f*(1-f);L.step&&L.step(f,L);if(f>=1){P.leap=null;leapY=0;L.land&&L.land()}}
-const fxObjs=[];function stepFxObjs(dt){FX2.step(dt);for(let i=fxObjs.length-1;i>=0;i--){const o=fxObjs[i];o.t+=dt;if(o.step(dt,o)===false||o.t>o.dur){if(o.mesh)scene.remove(o.mesh);fxObjs.splice(i,1)}}}
+const fxObjs=[];function stepFxObjs(dt){FX2.step(dt);LAM.step(dt);for(let i=fxObjs.length-1;i>=0;i--){const o=fxObjs[i];o.t+=dt;if(o.step(dt,o)===false||o.t>o.dur){if(o.mesh)scene.remove(o.mesh);fxObjs.splice(i,1)}}}
 const skMul=k=>{const s=stats(),T=wty(),hm=handMode();return s.skill*(k==='m'?1+(T.mag||0):1.25*(1+(T.sk||0)))*(hm==='two'?1.3:hm==='dual'?.9:1)};
 function aoe(x,z,r,mult,k,col,fn){for(const m of mons)if(!m.dead&&Math.hypot(m.pos.x-x,m.pos.z-z)<r+m.r*.5){hitMon(m,mult,col,k);if(fn&&!m.dead)fn(m)}}
 const meteorGeo=new THREE.IcosahedronGeometry(.45,1),meteorMat=new THREE.MeshBasicMaterial({color:0xffa040,toneMapped:false});
@@ -3105,12 +3109,112 @@ function dashEnd(o,x,z){for(const{t}of o.tr)t.on=0;light(x,1.3,z,0xffc060,10);em
  for(let k=0;k<14;k++){const a=Math.atan2(o.dz,o.dx)+rnd(-.8,.8),s=rnd(3,8);emit(x,.4,z,Math.cos(a)*s,rnd(1,4),Math.sin(a)*s,1,.75,.3,rnd(.09,.16),rnd(.3,.6),-9,0)}}
 return{step,flame,ground,bolt,trail,trPush,blast,waveStep,waveEnd,meteor,sky,charge,hell,dashStart,dashStep,dashEnd,cutX,warm:[fMesh,rMesh,...GR.map(g=>g.m),...RK],n:()=>[F.length,BO.length,TR.length]}})();
 
+// ---------- v47: skills próprias da Lâmina Arcana (lâminas espectrais) ----------
+// Lâminas e crescentes são dois desenhos instanciados; rastros, raios e marcas no chão vêm do FX2.
+const LAM=(()=>{
+const T=THREE,UT={value:0},V=(x,y,z)=>new T.Vector3(x,y,z);
+const TEAL=[.10,1.25,1.0],TE2=[.35,.75,1.5],HOT=[.9,2.3,1.9],MID=[.06,1.25,1.0],HX=0x40ffd0;
+// anéis em losango: e = 0 no fio, 1 na nervura; l = posição ao longo da lâmina
+function rings(R){const p=[],e=[],l=[],ix=[];R.forEach((r,i)=>{for(const[q,k]of[[r.a,0],[r.b,1],[r.c,0],[r.d,1]]){p.push(q[0],q[1],q[2]);e.push(k);l.push(r.l)}if(i)for(let k=0;k<4;k++){const a=(i-1)*4+k,b=(i-1)*4+(k+1)%4,c=i*4+k,d=i*4+(k+1)%4;ix.push(a,b,c,b,d,c)}});return{p,e,l,ix}}
+function geo(parts,N){const p=[],e=[],l=[],ix=[];for(const g of parts){const o=p.length/3;p.push(...g.p);e.push(...g.e);l.push(...g.l);for(const i of g.ix)ix.push(i+o)}
+ const G=new T.InstancedBufferGeometry();G.setAttribute('position',new T.Float32BufferAttribute(p,3));G.setAttribute('ed',new T.Float32BufferAttribute(e,1));G.setAttribute('ln',new T.Float32BufferAttribute(l,1));G.setIndex(ix);
+ const f=n=>new T.InstancedBufferAttribute(new Float32Array(N*n),n).setUsage(T.DynamicDrawUsage);G.setAttribute('iP',f(3));G.setAttribute('iQ',f(4));G.setAttribute('iS',f(3));G.setAttribute('iA',f(3));G.instanceCount=0;return G}
+const ringY=(y,w,t,l)=>({a:[-w,y,0],b:[0,y,t],c:[w,y,0],d:[0,y,-t],l});
+// espada: ponta em y=1, punho em y=-.22; o comprimento total é 1,2
+const blade=rings([[.02,.055,.022],[.06,.075,.024],[.12,.058,.02],[.45,.066,.02],[.72,.074,.018],[.86,.055,.014],[1,.001,.001]].map(([y,w,t])=>ringY(y,w,t,y)));
+const grip=rings([[-.22,.012,.012],[-.19,.026,.022],[-.16,.014,.014],[.03,.016,.016]].map(([y,w,t])=>ringY(y,w,t,0)));
+const guard=rings([-1,-.75,-.4,0,.4,.75,1].map(k=>{const x=k*.17,y=.02+k*k*.075,h=.028*(1-Math.abs(k)*.9)+.002;return{a:[x,y-h,0],b:[x,y,h*.8],c:[x,y+h,0],d:[x,y,-h*.8],l:.02}}));
+// crescente: arco deitado, barriga para +z
+const cres=rings(Array.from({length:23},(_,i)=>{const t=-1.32+i*.12,k=Math.cos(t*1.17),w=.42*Math.max(.004,k),R=1.5,s=Math.sin(t),c=Math.cos(t),m=R-w*.34;return{a:[s*R,0,c*R-1],b:[s*m,.05*k,c*m-1],c:[s*(R-w),0,c*(R-w)-1],d:[s*m,-.05*k,c*m-1],l:i/22}}));
+const M=new T.ShaderMaterial({uniforms:{uT:UT},transparent:true,depthWrite:false,toneMapped:false,side:T.DoubleSide,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,blendEquation:T.AddEquation,
+ vertexShader:'attribute float ed,ln;attribute vec3 iP,iS,iA;attribute vec4 iQ;varying float e,l;varying vec3 a,q,n;vec3 rot(vec3 v){return v+2.*cross(iQ.xyz,cross(iQ.xyz,v)+iQ.w*v);}void main(){e=ed;l=ln;a=iA;q=position;vec3 p=rot(position*iS)+iP;vec4 mv=viewMatrix*vec4(p,1.);n=mv.xyz;gl_Position=projectionMatrix*mv;}',
+ fragmentShader:`uniform float uT;varying float e,l;varying vec3 a,q,n;
+void main(){if(l>a.y)discard;float cut=1.-smoothstep(0.,.10,a.y-l);if(a.y>=1.)cut=0.;
+ vec3 N=normalize(cross(dFdx(n),dFdy(n)));float f=1.-abs(N.z);
+ float rim=1.-smoothstep(.0,.34,e),rid=smoothstep(.86,1.,e);float fl=.5+.5*sin(l*26.-uT*9.+a.z*7.+e*2.);
+ vec3 c=mix(vec3(.012,.10,.12),vec3(.03,.42,.40),f*.7+fl*.22);c+=vec3(.16,1.15,.92)*rim*(.85+.35*fl)+vec3(.55,.75,.70)*rim*rim+vec3(.18,.75,.70)*rid*(.35+.65*fl)+vec3(.9,1.7,1.5)*cut;
+ gl_FragColor=vec4(c*a.x,(.62+.3*rim)*a.x);}`,extensions:{derivatives:true}});
+function pool(G,N){const m=new T.Mesh(G,M);m.frustumCulled=false;m.renderOrder=6;m.visible=false;scene.add(m);return{m,G,N,L:[]}}
+const SW=pool(geo([blade,grip,guard],48),48),CR=pool(geo([cres],16),16);
+// k: quanto já se formou (0 a 1), a: brilho, s: escala
+function add(P,x,y,z,s,o={}){const i=Object.assign({p:V(x,y,z),q:new T.Quaternion(),s:V(s,s,s),a:1,k:1,r:Math.random(),on:1},o);if(P.L.length>=P.N)P.L.shift().on=0;P.L.push(i);return i}
+function draw(P){P.L=P.L.filter(i=>i.on);const n=P.L.length,g=P.G.attributes;P.m.visible=n>0;P.G.instanceCount=n;if(!n)return;P.L.forEach((i,k)=>{i.p.toArray(g.iP.array,k*3);i.q.toArray(g.iQ.array,k*4);i.s.toArray(g.iS.array,k*3);g.iA.array[k*3]=i.a;g.iA.array[k*3+1]=i.k;g.iA.array[k*3+2]=i.r});for(const k of['iP','iQ','iS','iA']){g[k].updateRange.count=n*g[k].itemSize;g[k].needsUpdate=true}}
+function step(dt){UT.value=(UT.value+dt)%600;draw(SW);draw(CR)}
+const UP=V(0,1,0),FW=V(0,0,1),d0=V(0,0,0),q0=new T.Quaternion();
+const point=(i,x,y,z)=>i.q.setFromUnitVectors(UP,d0.set(x,y,z).normalize());
+const light=(x,y,z,k)=>{flashL.color.setHex(HX);flashL.position.set(x,y,z);flashL.intensity=Math.max(flashL.intensity,k)};
+const spark=(x,y,z,n,sp)=>{for(let k=0;k<n;k++){const a=Math.random()*6.283,s=rnd(.3,1)*sp;emit(x,y,z,Math.cos(a)*s,rnd(-.2,1)*sp*.7,Math.sin(a)*s,.35,1,.85,rnd(.08,.17),rnd(.25,.55),-7,0)}};
+// lâmina que se desfaz em estilhaços
+function shatter(i){i.on=0;const v=V(0,0,0);for(let k=0;k<7;k++){v.set(0,k/7*i.s.y,0).applyQuaternion(i.q).add(i.p);spark(v.x,v.y,v.z,2,2.5)}}
+function slash(x,y,z,dx,dz,w=2.4,tilt=.5,life=.2){const t=FX2.trail(.24,TEAL,life);for(let i=0;i<=9;i++){const f=i/9-.5,b=Math.cos(f*3.0)*.55;t.p.push([x-dz*f*w+dx*b,y+f*w*tilt,z+dx*f*w+dz*b,life*(.4+.6*i/9)])}t.on=0}
+const HC=[.35,1,.82],top=m=>Math.max(.9,1.2*(m.sc||1)),alive=m=>!m.dead;
+const face=(dx,dz)=>{P.rot=Math.atan2(dx,dz);hero.rotation.y=P.rot};
+
+// 1. Crescente Espectral: três meias-luas em leque
+function crescente(px,pz,dx,dz,M,K){face(dx,dz);P.act={n:'cast',t:heroA.play(ATK[2],true,.42,.05)};slash(px+dx*.7,1.15,pz+dz*.7,dx,dz,3,.25,.24);light(px+dx,1.4,pz+dz,7);
+ const hit=new Set(),b=Math.atan2(dx,dz);[0,-.42,.42].forEach((o,j)=>{const a=b+o,sx=Math.sin(a),sz=Math.cos(a),i=add(CR,px+sx,1.05,pz+sz,.35,{k:1});q0.setFromAxisAngle(FW,(j-1)*.35+(j?0:.12));i.q.setFromAxisAngle(UP,a).multiply(q0);const tr=[-1,1].map(()=>FX2.trail(.09,TEAL,.13));let d=0;
+  fxObjs.push({t:0,dur:.6,step(dt,w){d+=19*dt;const f=Math.min(1,d/7.2),s=.35+.75*Math.min(1,f*2.4);i.s.set(s*(1+f*.35),s,s);i.p.set(px+sx*(1+d),1.05,pz+sz*(1+d));i.a=1-Math.pow(f,4);tr.forEach((t,q)=>{const k=(q?1:-1)*s*1.42;FX2.trPush(t,i.p.x+sz*k-sx*s*.6,1.05,i.p.z-sx*k-sz*s*.6)});
+   for(const m of mons)if(alive(m)&&!hit.has(m)&&Math.hypot(m.pos.x-i.p.x,m.pos.z-i.p.z)<1.5+m.r*.5){hit.add(m);hitMon(m,1.9*M,HC,K);slash(m.pos.x,top(m),m.pos.z,sx,sz,2.2,.6);spark(m.pos.x,top(m),m.pos.z,8,5)}
+   if(f>=1){i.on=0;tr.forEach(t=>t.on=0);return false}}})})}
+
+// 2. Lança Astral: a lança se forma ao lado do ombro e atravessa tudo em linha
+function lanca(px,pz,dx,dz,M,K){face(dx,dz);P.act={n:'cast',t:heroA.play('Spellcast_Shoot',true,.6)};const sx=px-dz*.55,sz=pz+dx*.55,i=add(SW,sx-dx*1.6,1.75,sz-dz*1.6,1,{k:0});i.s.set(5.2,3.6,5.2);point(i,dx,0,dz);
+ const hit=new Set(),L=16;let go=0,d=0,tr=null;light(px,1.8,pz,4);
+ fxObjs.push({t:0,dur:1.4,step(dt,o){if(!go){i.k=Math.min(1,o.t/.24)*1.02;const a=o.t*22,r=.9*(1-o.t/.3);if(r>0)emit(sx+dx*rnd(-1,1.5)-dz*Math.cos(a)*r,1.75+Math.sin(a)*r,sz+dz*rnd(-1,1.5)+dx*Math.cos(a)*r,0,0,0,.35,1,.85,.16,.2,0,0);
+   if(o.t>.28){go=1;i.k=1;shake(.1,.16);light(px+dx,1.6,pz+dz,10);tr=[0,1,2].map(k=>FX2.trail(k?.2:.4,k?TE2:TEAL,.38));FX2.ground(1,px+dx*L/2,pz+dz*L/2,.8,2.2,{len:L,rot:Math.atan2(-dz,dx),g:.02,up:t=>Math.min(1.1,t/.36),hot:HOT,mid:MID});for(let k=0;k<3;k++)ring(px+dx*(1.2+k*.9),1.6,pz+dz*(1.2+k*.9),dx,dz,.5+k*.28,.24+k*.05)}return}
+  d+=46*dt;const f=Math.min(1,d/L),hx=px+dx*d,hz=pz+dz*d;i.p.set(sx+(px-sx)*Math.min(1,f*3)+dx*(d-1.6),1.75-.65*Math.min(1,f*3),sz+(pz-sz)*Math.min(1,f*3)+dz*(d-1.6));i.a=1-Math.pow(f,6);
+  tr.forEach((t,k)=>{const a=d*1.1+k*3.14,r=k?.42:0;FX2.trPush(t,hx-dz*Math.cos(a)*r,1.12+Math.sin(a)*r,hz+dx*Math.cos(a)*r)});light(hx,1.4,hz,7);
+  for(const m of mons){if(!alive(m)||hit.has(m))continue;const rx=m.pos.x-px,rz=m.pos.z-pz,al=rx*dx+rz*dz;if(al>-.5&&al<Math.min(L,d+1.6)&&Math.abs(rx*-dz+rz*dx)<1.15+m.r*.5){hit.add(m);hitMon(m,2.7*M,HC,K);const y=top(m);ring(m.pos.x,y,m.pos.z,dx,dz,1.1,.26);spark(m.pos.x,y,m.pos.z,12,6);emit(m.pos.x,y,m.pos.z,0,0,0,.4,1,.85,2.4,.13,0,0)}}
+  if(f>=1){tr.forEach(t=>t.on=0);shatter(i);return false}}})}
+// anel de luz em pé, de frente para a direção
+function ring(x,y,z,dx,dz,r,life){const t=FX2.trail(.1,TEAL,life);for(let k=0;k<=18;k++){const a=k/18*6.283;t.p.push([x-dz*Math.cos(a)*r,y+Math.sin(a)*r,z+dx*Math.cos(a)*r,life*(.55+.45*k/18)])}t.on=0}
+
+// 3. Passo Cortante: some e reaparece cortando até 6 vezes
+function passo(px,pz,dx,dz,tx,tz,M,K){const near=mons.filter(m=>alive(m)&&Math.hypot(m.pos.x-px,m.pos.z-pz)<10+m.r*.5).sort((a,b)=>Math.hypot(a.pos.x-tx,a.pos.z-tz)-Math.hypot(b.pos.x-tx,b.pos.z-tz)).slice(0,6),seq=[];
+ if(!near.length){const d=Math.min(7,Math.max(3,Math.hypot(tx-px,tz-pz)));seq.push({x:px+dx*d,z:pz+dz*d})}else{const n=Math.max(4,near.length);for(let k=0;k<n;k++)seq.push({m:near[k%near.length],again:k>=near.length})}
+ const tr=[[.55,.17],[1.15,.3],[1.7,.17]].map(([y,w])=>({y,t:FX2.trail(w,y===1.15?[.05,.7,.55]:[.12,.32,.7],.3)}));P.act={n:'dash',t:seq.length*.13+.4};decal(px,pz,0,2.6,.4,0x0c4a44,0,.2);spark(px,1,pz,14,4);let k=-1,f=1,ax=px,az=pz,bx=px,bz=pz,ux=dx,uz=dz;
+ fxObjs.push({t:0,dur:2,step(dt){if(P.dead>0){tr.forEach(q=>q.t.on=0);return false}f+=dt/.12;
+  if(f>=1){if(k>=0){P.pos.x=bx;P.pos.z=bz}k++;if(k>=seq.length){tr.forEach(q=>q.t.on=0);heroA.play(ATK[2],true,.4,.05);light(P.pos.x,1.4,P.pos.z,9);FX2.ground(3,P.pos.x,P.pos.z,2.2,1.8,{hot:HOT,mid:MID});shake(.12,.18);return false}
+   f=0;ax=P.pos.x;az=P.pos.z;const s=seq[k];if(s.m){let ex=s.m.pos.x-ax,ez=s.m.pos.z-az,l=Math.hypot(ex,ez);if(l<.1||s.again){const a=k*2.4+1;ex=Math.cos(a);ez=Math.sin(a);l=1}ux=ex/l;uz=ez/l;[bx,bz]=freeSpot(s.m.pos.x+ux*(1.1+s.m.r*.6),s.m.pos.z+uz*(1.1+s.m.r*.6))}else[bx,bz]=freeSpot(s.x,s.z);
+   face(ux,uz);heroA.play(ATK[k%3],true,.26,.03);if(s.m&&alive(s.m)){const m=s.m,y=top(m);hitMon(m,(s.again?.7:1.5)*M,HC,K);slash(m.pos.x,y,m.pos.z,ux,uz,3.1+m.r*.4,k%2?.75:-.75,.3);spark(m.pos.x,y,m.pos.z,9,6);light(m.pos.x,1.5,m.pos.z,7)}
+   const g=add(SW,ax,.05,az,1.7,{a:.9});point(g,ux*.25,1,uz*.25);fxObjs.push({t:0,dur:.42,step(dt,o){g.a=.9*(1-o.t/.42);g.p.y=.05+o.t*.8;if(o.t+dt>=.42)g.on=0}})}
+  const e=Math.min(1,f*1.6);P.pos.set(ax+(bx-ax)*e,0,az+(bz-az)*e);for(const q of tr)FX2.trPush(q.t,P.pos.x-ux*.2,q.y,P.pos.z-uz*.2)}})}
+
+// 4. Dança das Lâminas: oito espadas orbitam e caçam o inimigo mais próximo
+function danca(px,pz,M,K){P.act={n:'cast',t:heroA.play('Spellcast_Raise',true,.6)};FX2.ground(2,px,pz,2.6,1.6,{hot:HOT,mid:MID,g:.05,up:t=>Math.min(1.3,t*4)});light(px,1.8,pz,8);
+ const B=Array.from({length:8},(_,k)=>add(SW,px,1,pz,2,{k:0,j:k,fly:0}));let ang=0,nx=0,wait=.55;
+ fxObjs.push({t:0,dur:9,step(dt,o){if(P.dead>0||o.t>8.5){B.forEach(b=>b.on&&shatter(b));return false}ang+=dt*3.4;wait-=dt;
+  for(const b of B){if(b.fly||!b.on)continue;const a=ang+b.j/8*6.283,q=Math.min(1,Math.max(0,o.t/.45-b.j*.07)),r=1.75;b.k=q*1.02;b.p.set(P.pos.x+Math.cos(a)*r,.75+Math.sin(ang*1.7+b.j)*.14+leapY,P.pos.z+Math.sin(a)*r);point(b,Math.cos(a)*.35-Math.sin(a)*.18,1,Math.sin(a)*.35+Math.cos(a)*.18);if(Math.random()<dt*5)emit(b.p.x,b.p.y+rnd(.2,1.4),b.p.z,0,.4,0,.3,1,.8,.1,.35,0,0)}
+  if(wait<=0&&nx<8){let m=null,bd=11;for(const q of mons)if(alive(q)){const d=Math.hypot(q.pos.x-P.pos.x,q.pos.z-P.pos.z)-q.r*.5;if(d<bd){bd=d;m=q}}if(m){wait=.2;const b=B[nx++];launch(b,m,M,K)}else wait=.12}
+  if(nx>=8)return false}})}
+function launch(b,m,M,K){b.fly=1;b.k=1;const s=b.p.clone(),t=FX2.trail(.26,TEAL,.26),h=top(m),d=V(0,0,0),e=V(0,0,0),up=V(rnd(-1.6,1.6),rnd(1.6,2.6),rnd(-1.6,1.6)),L=Math.hypot(m.pos.x-s.x,m.pos.z-s.z),T0=.2+L*.018;
+ fxObjs.push({t:0,dur:1.2,step(dt,o){const f=Math.min(1,o.t/T0),g=1-f;e.set(m.pos.x,h,m.pos.z);const nx=s.x*g*g+(s.x+up.x*1.4)*2*f*g+e.x*f*f,ny=s.y*g*g+(s.y+up.y)*2*f*g+e.y*f*f,nz=s.z*g*g+(s.z+up.z*1.4)*2*f*g+e.z*f*f;d.set(nx-b.p.x,ny-b.p.y,nz-b.p.z);if(d.lengthSq()>1e-5)point(b,d.x,d.y,d.z);b.p.set(nx,ny,nz);FX2.trPush(t,nx,ny,nz);
+  if(f>=1){t.on=0;if(alive(m)){hitMon(m,1.1*M,HC,K);d.normalize();slash(e.x,e.y,e.z,d.x,d.z,1.8,.4)}spark(e.x,e.y,e.z,8,5);light(e.x,e.y,e.z,5);shatter(b);return false}}})}
+
+// 5. Queda da Grande Lâmina: puxa os inimigos, a espada gigante cai e lâminas menores brotam em volta
+function queda(cx,cz,dx,dz,M,K){face(dx,dz);P.act={n:'cast',t:heroA.play('Spellcast_Raise',true,.7)};FX2.ground(2,cx,cz,5.4,3.6,{hot:HOT,mid:MID,g:.05,up:t=>Math.min(1.3,t*2.6)});light(cx,2,cz,7);
+ const G=add(SW,cx,24,cz,8.2,{k:0});G.q.setFromAxisAngle(d0.set(1,0,0),Math.PI);G.q.premultiply(q0.setFromAxisAngle(UP,Math.atan2(cam.position.x-cx,cam.position.z-cz)));let st=0,S=[],tr=null;const pull=mons.filter(m=>alive(m)&&!m.boss&&Math.hypot(m.pos.x-cx,m.pos.z-cz)<6.5);
+ fxObjs.push({t:0,dur:3.4,step(dt,o){const t=o.t;
+  if(st===0){G.k=Math.min(1,t/.4)*1.02;G.p.y=15.5-t*1.2;if(t>.12){for(const m of pull)if(alive(m)){const x=cx-m.pos.x,z=cz-m.pos.z,l=Math.hypot(x,z);if(l>1.5){const v=Math.min(l-1.4,dt*9);m.pos.x+=x/l*v;m.pos.z+=z/l*v}}for(let k=0;k<2;k++){const a=Math.random()*6.283,r=rnd(3.5,5.5);emit(cx+Math.cos(a)*r,rnd(.1,.6),cz+Math.sin(a)*r,-Math.cos(a)*r*2.2,.4,-Math.sin(a)*r*2.2,.3,1,.82,rnd(.12,.22),.4,0,0)}}
+   if(t>.55){st=1;G.k=1;tr=[-.7,0,.7].map(q=>({q,t:FX2.trail(q?.4:.8,TEAL,.3)}))}}
+  else if(st===1){const f=Math.min(1,(t-.55)/.17);G.p.y=14.8+(7.1-14.8)*f*f;const rx=Math.cos(P.rot),rz=-Math.sin(P.rot);for(const q of tr)FX2.trPush(q.t,cx+rx*q.q,G.p.y+1.5,cz+rz*q.q);
+   if(f>=1){st=2;o.i=t;tr.forEach(q=>q.t.on=0);shake(.36,.45);light(cx,1.8,cz,15);emit(cx,1,cz,0,0,0,.5,1,.9,9,.16,0,0);decal(cx,cz,3,11,.6,HX,2);FX2.ground(0,cx,cz,4.4,4,{hot:HOT,mid:MID});FX2.ground(3,cx,cz,5.4,2.8,{hot:HOT,mid:MID});
+    for(let k=0;k<44;k++){const a=k/44*6.283,sp=rnd(5,9);emit(cx+Math.cos(a)*.6,.15,cz+Math.sin(a)*.6,Math.cos(a)*sp,rnd(.2,1),Math.sin(a)*sp,.26,.36,.36,rnd(.8,1.4),rnd(.5,.9),-.3,6,rnd(-1,1))}spark(cx,.6,cz,34,10);
+    aoe(cx,cz,5,3.4*M,K,HC,m=>{if(!m.boss)m.lock=Math.max(m.lock,.9)});
+    for(let k=0;k<12;k++){const a=k/12*6.283+rnd(-.1,.1),r=k%2?4.3:2.9,b=add(SW,cx+Math.cos(a)*r,-.1,cz+Math.sin(a)*r,rnd(1.7,2.4),{k:0,d:.1+(k%2)*.1+rnd(0,.05)});point(b,Math.cos(a)*.42,1,Math.sin(a)*.42);S.push(b)}}}
+  else{const u=t-o.i;for(const b of S)b.k=Math.min(1,Math.max(0,(u-b.d)/.1))*1.02;if(u>.2&&!o.b){o.b=1;aoe(cx,cz,6,1.6*M,K,HC);light(cx,1.2,cz,10)}
+   if(u>1.05&&!o.c){o.c=1;aoe(cx,cz,5.4,1*M,K,HC);shake(.16,.25);light(cx,1.6,cz,12);S.forEach(shatter);for(let k=0;k<6;k++){const a=k/6*6.283+.3;FX2.bolt([cx,rnd(.8,4),cz],[cx+Math.cos(a)*5,.12,cz+Math.sin(a)*5],.34,{c:TEAL,w:.2,j:.3,br:1})}}
+   if(u>1.05){G.a=1-(u-1.05)/.7;if(Math.random()<.6)spark(cx+rnd(-.5,.5),rnd(.5,7),cz+rnd(-.5,.5),1,2);if(G.a<=0){G.on=0;return false}}}}})}
+return{step,crescente,lanca,passo,danca,queda,warm:[SW.m,CR.m],n:()=>[SW.L.length,CR.L.length]}})();
+
 function cast(i,tx,tz){if(P.dead||!hero)return;const L=skList(),id=L[i];if(!id)return;const S=SKD[id];
  if(P.lvl+P.rb*40<S.lv&&!(P.rb>0)){log(`${S.n} libera no nível ${S.lv}`,'#d8cfbb');return}
  if(P.cd[i]>0)return;const mpc=Math.round(S.mp*(S.k==='m'?1.3:1)+stats().mpMax*S.mp*BAL.mpCostK);if(P.mp<mpc){log('Mana insuficiente','#8fb8ff');return}
  P.mp-=mpc;P.cd[i]=S.cd;P.combat=5;P.dest=null;P.mon=null;P.drop=null;const px=P.pos.x,pz=P.pos.z,K=S.k,M=skMul(K);
  let dx=tx-px,dz=tz-pz;const Ld=Math.hypot(dx,dz)||1;dx/=Ld;dz/=Ld;
- if(id==='giro'||id==='nova'){const ice=id==='nova';P.act={n:'spin',t:heroA.play(ice?'Spellcast_Shoot':'1H_Melee_Attack_Slice_Horizontal',true,.6)};if(!ice){P.act.t=.62;startSpin(.6,2,0xffb36b)}
+ if(id==='crescente')LAM.crescente(px,pz,dx,dz,M,K);else if(id==='lanca')LAM.lanca(px,pz,dx,dz,M,K);else if(id==='passo')LAM.passo(px,pz,dx,dz,tx,tz,M,K);else if(id==='danca')LAM.danca(px,pz,M,K);
+ else if(id==='queda'){const d=Math.min(11,Ld);LAM.queda(px+dx*d,pz+dz*d,dx,dz,M,K)}
+ else if(id==='giro'||id==='nova'){const ice=id==='nova';P.act={n:'spin',t:heroA.play(ice?'Spellcast_Shoot':'1H_Melee_Attack_Slice_Horizontal',true,.6)};if(!ice){P.act.t=.62;startSpin(.6,2,0xffb36b)}
   decal(px,pz,5,9.5,.55,ice?0x6ab0ff:0xffa04a,9);decal(px,pz,5,6,.45,ice?0xe0f4ff:0xfff0c0,-12,.2);decal(px,pz,0,6,.3,0x803010,0,.1);flashL.color.setHex(ice?0x80c0ff:0xffa060);flashL.intensity=6;
   for(let k=0;k<140;k++){const a=Math.random()*6.28,sp=rnd(6,12);emit(px+Math.cos(a)*.8,rnd(.6,1.5),pz+Math.sin(a)*.8,Math.cos(a)*sp,rnd(0,2),Math.sin(a)*sp,ice?.5:1,ice?rnd(.75,.9):rnd(.55,.85),ice?1:rnd(.2,.4),rnd(.35,.6),rnd(.25,.45),-4,1,0)}
   for(let k=0;k<10;k++){const a=k/10*6.28;emit(px+Math.cos(a)*2.4,1.2,pz+Math.sin(a)*2.4,Math.cos(a)*3,0,Math.sin(a)*3,ice?.6:1,ice?.8:.7,ice?1:.35,3.2,.3,0,4,8)}
@@ -3160,7 +3264,13 @@ const SKICON=(()=>{const bg=(id,c1,c2)=>`<defs><radialGradient id="${id}b" cx="5
  fire=id=>`<linearGradient id="${id}f" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#5a0800"/><stop offset=".35" stop-color="#e2380a"/><stop offset=".7" stop-color="#ffa21a"/><stop offset="1" stop-color="#fff2b0"/></linearGradient>`,
  ice=id=>`<linearGradient id="${id}i" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".4" stop-color="#a8e4ff"/><stop offset="1" stop-color="#1c5a9a"/></linearGradient>`,
  vig=id=>`<rect width="64" height="64" fill="url(#${id}b)"/>`,ol='stroke="#120a04" stroke-width="1.6" stroke-linejoin="round"';
+ const tl=id=>`<linearGradient id="${id}t" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2fffb"/><stop offset=".4" stop-color="#58ecce"/><stop offset="1" stop-color="#0a5a50"/></linearGradient>`;
  return{
+ crescente:id=>`${bg(id,'#0f6a5c','#04201e')}${tl(id)}</defs>${vig(id)}<path d="M8 50C2 26 22 6 48 10 28 14 17 30 20 54z" fill="url(#${id}t)" ${ol}/><path d="M26 54c-4-18 8-32 26-32-13 5-20 16-16 32z" fill="url(#${id}t)" opacity=".85" ${ol}/><path d="M42 54c-2-11 4-19 14-20-7 5-10 11-7 20z" fill="url(#${id}t)" opacity=".7" ${ol}/>`,
+ lanca:id=>`${bg(id,'#0f6a5c','#04201e')}${tl(id)}</defs>${vig(id)}<g fill="none" stroke="#5ff0d0" opacity=".6"><ellipse cx="25" cy="39" rx="5" ry="11" transform="rotate(45 25 39)" stroke-width="1.6"/><ellipse cx="35" cy="29" rx="6" ry="14" transform="rotate(45 35 29)" stroke-width="1.6"/></g><path d="M58 6L46 28l-6-1L10 58l-4-4L37 24l-1-6z" fill="url(#${id}t)" ${ol}/><path d="M55 9L40 24" stroke="#f0fffb" stroke-width="1.4"/>`,
+ passo:id=>`${bg(id,'#0f6a5c','#04201e')}${tl(id)}</defs>${vig(id)}<path d="M4 44L30 20l-2 12 30-22-24 28 2-11z" fill="url(#${id}t)" ${ol}/><g stroke="#5ff0d0" stroke-linecap="round"><path d="M6 56l18-12M20 58l22-16M40 56l16-13" stroke-width="2"/><path d="M8 26l10-8" stroke-width="1.4"/></g>`,
+ danca:id=>`${bg(id,'#0f6a5c','#04201e')}${tl(id)}</defs>${vig(id)}<circle cx="32" cy="32" r="15" fill="none" stroke="#5ff0d0" stroke-width="1.4" opacity=".6"/>${[0,60,120,180,240,300].map(a=>`<g transform="rotate(${a} 32 32)"><path d="M32 3l3.4 6-1 13h-4.8l-1-13z" fill="url(#${id}t)" ${ol}/><path d="M27.5 22h9" stroke="#bffff0" stroke-width="2" stroke-linecap="round"/></g>`).join('')}<circle cx="32" cy="32" r="4" fill="#d8fff6" ${ol}/>`,
+ queda:id=>`${bg(id,'#0f6a5c','#04201e')}${tl(id)}</defs>${vig(id)}<ellipse cx="32" cy="50" rx="25" ry="8" fill="#06302c" stroke="#5ff0d0" stroke-width="1.6"/><g fill="url(#${id}t)" ${ol}><path d="M10 50l-3-13 7 12zM54 50l3-13-7 12zM20 54l-4-12 8 11zM44 54l4-12-8 11z"/></g><path d="M27 14h10l-1 28-4 9-4-9z" fill="url(#${id}t)" ${ol}/><path d="M18 9c5 4 9 5 14 5s9-1 14-5c-2 7-7 9-14 9s-12-2-14-9z" fill="url(#${id}t)" ${ol}/><path d="M30.5 2h3v11h-3z" fill="#1a5a50" ${ol}/><path d="M32 18v28" stroke="#f0fffb" stroke-width="1.3"/>`,
  giro:id=>`${bg(id,'#7a3a10','#2a1206')}${steel(id)}</defs>${vig(id)}<g fill="none" stroke="#ffb36b" stroke-linecap="round" opacity=".55"><path d="M32 8a24 24 0 0 1 22 30" stroke-width="2.5"/><path d="M32 56a24 24 0 0 1-22-30" stroke-width="2.5"/><path d="M50 18a22 22 0 0 1 2 22" stroke-width="1.2"/><path d="M14 46a22 22 0 0 1-2-22" stroke-width="1.2"/></g>
   <g transform="rotate(-30 32 32)"><path d="M32 5l4 19-4 6-4-6z" fill="url(#${id}s)" ${ol}/><path d="M32 59l-4-19 4-6 4 6z" fill="url(#${id}s)" ${ol}/><rect x="19" y="30" width="26" height="4" rx="1.5" fill="#6a4a1a" ${ol}/></g><circle cx="32" cy="32" r="4.5" fill="#c89030" ${ol}/><circle cx="32" cy="32" r="1.6" fill="#fff0c0"/>`,
  onda:id=>`${bg(id,'#8a2a06','#260804')}${fire(id)}</defs>${vig(id)}<path d="M4 58c10-4 12-16 10-26 6 6 8 12 7 18 4-6 6-14 3-26 10 8 14 18 12 28 4-4 6-10 5-16 8 8 10 18 4 22z" fill="url(#${id}f)" ${ol}/><path d="M16 58c4-3 6-8 5-14 4 4 6 9 5 14 3-4 4-8 3-14 6 6 7 11 4 14z" fill="#fff2b0" opacity=".85"/><g fill="#ffcf6a"><circle cx="46" cy="14" r="1.6"/><circle cx="40" cy="22" r="1.1"/><circle cx="52" cy="26" r="1"/><circle cx="22" cy="16" r="1.2"/></g>`,
@@ -3328,7 +3438,7 @@ function renderSt(){const s=stats(),ae=document.activeElement,foc=ae&&ae.id==='s
  $('st').innerHTML=`<h2>Status</h2><p class="pts" title="Junta nível, renascimentos, conjunto, forja e asa">Poder: <b style="color:var(--gold)">${poder()}</b> · ${pwrTxt(zoneAt(P.pos.x,P.pos.z)||mZone())}</p>`+`<p class="pts">${P.pts?`Pontos para distribuir: <b>${P.pts}</b>`:`Sem pontos livres. Você ganha ${cls().ppl} a cada nível.`}</p>`+
  `<div class="stq"><label for="stq">Quantidade por clique</label><input id="stq" type="text" inputmode="numeric" autocomplete="off" maxlength="6" value="${stAmt||''}">${[10,100,500].map(n=>`<button data-set="${n}">${n}</button>`).join('')}<button data-set="all" ${P.pts?'':'disabled'} title="Usa todos os pontos livres">Tudo</button></div>`+
  STATS.map(([k,n,d])=>`<div class="srow"><div><b>${n}</b><small>${d}</small></div><span>${P[k]}</span><button data-k="${k}" data-n="1" ${P.pts?'':'disabled'}>+1</button><button data-k="${k}" data-amt="1" ${stN()?'':'disabled'} title="Põe a quantidade escolhida em ${n}">+${stF(stN()||stAmt)}</button></div>`).join('')+
- (P.cls==='l'?(P.path?`<p class="pts">Caminho: <b>${P.path==='w'?'Guerreiro (golpes em área corpo a corpo)':'Magia (magias em área, use cajados)'}</b></p><div class="row"><button data-swap="1" ${P.gold>=pathCost()&&P.combat<=0?'':'disabled'}>Trocar para o caminho ${P.path==='w'?'da Magia':'do Guerreiro'} · ${pathCost().toLocaleString('pt-BR')} ouro</button></div><p class="dim">Fora de combate. Todos os pontos de status voltam para você redistribuir. Os itens continuam iguais.</p>`:P.lvl>=10||P.rb?`<div class="forge"><b>Escolha o caminho da Lâmina Arcana</b><p>A escolha muda suas skills e seu dano. Depois dá para trocar no Status, pagando ouro.</p><div class="row"><button data-path="w">Caminho do Guerreiro</button><button data-path="m">Caminho da Magia</button></div><p class="dim">Guerreiro: +25% de dano físico, skills Giro, Onda, Golpe Sísmico, Fúria e Investida. Magia: +30% de dano mágico, ataque a distância com cajado, Nova Gélida, Torrente, Meteoros, Raios e Círculo Infernal.</p></div>`:`<p class="dim">No nível 10 você escolhe o caminho: Guerreiro ou Magia.</p>`):'')+`<div class="der"><span>Classe</span><b>${cls().n}</b><span>Dano físico</span><b>${Math.round(s.pmin)}–${Math.round(s.pmax)}</b><span>Dano mágico</span><b>${Math.round(s.mmin)}–${Math.round(s.mmax)}</b>${P.cls==='l'?`<span>Combo (a cada 3 golpes)</span><b>~${Math.round((P.str+P.agi+P.ene)/3.2+P.lvl*2)}</b>`:''}<span>Defesa</span><b>${Math.round(s.def)}</b><span>Vida</span><b>${s.hpMax}</b><span>Mana</span><b>${s.mpMax}</b>
+ (P.cls==='l'?(P.path?`<p class="pts">Caminho: <b>${P.path==='w'?'Guerreiro (suas skills causam dano físico)':'Magia (suas skills causam dano mágico; use cajado, cetro ou lâmina rúnica)'}</b></p><div class="row"><button data-swap="1" ${P.gold>=pathCost()&&P.combat<=0?'':'disabled'}>Trocar para o caminho ${P.path==='w'?'da Magia':'do Guerreiro'} · ${pathCost().toLocaleString('pt-BR')} ouro</button></div><p class="dim">Fora de combate. Todos os pontos de status voltam para você redistribuir. Os itens continuam iguais.</p>`:P.lvl>=10||P.rb?`<div class="forge"><b>Escolha o caminho da Lâmina Arcana</b><p>A escolha muda seu tipo de dano. As skills são as mesmas, só da Lâmina Arcana. Depois dá para trocar no Status, pagando ouro.</p><div class="row"><button data-path="w">Caminho do Guerreiro</button><button data-path="m">Caminho da Magia</button></div><p class="dim">Guerreiro: +25% de dano físico, e as skills causam dano físico. Magia: +30% de dano mágico, ataque a distância com cajado ou cetro, e as skills causam dano mágico.</p></div>`:`<p class="dim">No nível 10 você escolhe o caminho: Guerreiro ou Magia.</p>`):'')+`<div class="der"><span>Classe</span><b>${cls().n}</b><span>Dano físico</span><b>${Math.round(s.pmin)}–${Math.round(s.pmax)}</b><span>Dano mágico</span><b>${Math.round(s.mmin)}–${Math.round(s.mmax)}</b>${P.cls==='l'?`<span>Combo (a cada 3 golpes)</span><b>~${Math.round((P.str+P.agi+P.ene)/3.2+P.lvl*2)}</b>`:''}<span>Defesa</span><b>${Math.round(s.def)}</b><span>Vida</span><b>${s.hpMax}</b><span>Mana</span><b>${s.mpMax}</b>
  <span>Ataques por segundo</span><b>${(1/s.aspd).toFixed(2)}</b><span>Dano das skills</span><b>+${Math.round((s.skill-1)*100)}%</b><span>Asas</span><b>${isE(P.eq.x)?'nenhuma':`+${Math.round(wingDm(P.eq.x)*100)}% dano, absorve ${Math.round(wingAb(P.eq.x)*100)}%`}</b><span>Chance de crítico</span><b>${Math.round(s.crit*100)}%</b><span>Dano excelente</span><b>${exN('exc')?Math.round(8*exN('exc'))+'%':'precisa do adicional na arma'}</b><span>Dano ultimate</span><b>${hidUC()?Math.round(hidUC()*100)+'%':'precisa do adicional na arma ou do conjunto exclusivo'}</b><span>Esquiva (monstro do seu nível)</span><b>${Math.round(dodgeCh(P.lvl)*100)}%</b><span>Conjunto completo</span><b>${s.sb>=0?setBTxt(s.sb):'nenhum'}</b><span>Renascimentos</span><b>${P.rb} de ${RB_MAX}</b></div>`;
  if(foc){const q=$('stq');q.value=foc[0];q.focus({preventScroll:true});q.setSelectionRange(foc[1],foc[2])}}
 $('st').addEventListener('input',e=>{if(e.target.id!=='stq')return;const v=e.target.value.replace(/\D/g,'');if(v!==e.target.value)e.target.value=v;stAmt=+v||0;stSync()});
