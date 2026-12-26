@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<!--v37-raridade--><!--v38-gemas--><!--v44--><!--v45--><!--vida--><!--v46--><!--v47--><!--v48--><title>Cinzarra</title>
+<!--v37-raridade--><!--v38-gemas--><!--v44--><!--v45--><!--vida--><!--v46--><!--v47--><!--v48--><!--v49--><title>Cinzarra</title>
 <meta name="claude:search" content="Protótipo jogável de RPG de ação de fantasia em 3D no navegador, com câmera isométrica. O jogador controla um cavaleiro animado, clica para andar e atacar esqueletos, usa duas habilidades com efeitos de partículas, coleta itens e ouro, e forja equipamentos de +1 a +11. Tem contador de FPS sem trava de 60, taxa do monitor detectada, inventário e loja numa praça de pedra.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Alegreya+Sans:wght@400;700&display=swap" rel="stylesheet">
@@ -609,6 +609,8 @@ const GEMAF={ess:['specter','shaman','shade','reaver','tidespirit','rotdruid','b
  cor:['revenant','headsman','mudgiant','icecolossus']};
 const GEMR={ess:[.02,.12,.01],abis:[.01,.07,.005],pena:[.006,.05,.004],cor:[.0015,.02,0]};
 const potPrice=()=>Math.round(15+6*Math.min(400,(P.lvl||1)+(P.rb||0)*8));
+// Vaelhar: [vida, dano, XP dos monstros, vida e dano do chefe]. A zona 9 estava mais fraca que a 8.
+const VAEL={9:[1.4,1.14,1.28,1.3,1.1],10:[1.28,1.12,1.2,1.2,1.1],11:[1.12,1.08,1.1,1.15,1.06],12:[1.1,1.06,1.08,1.12,1.05]},VAEL0=[1,1,1,1,1];
 const BAL={bossHp:18000,bossHpE:1.55,bossDm:140,bossDmE:1.05,bossDmZ:{5:250},bossHitMax:.6,lsPerSec:.02,potHeal:.3,potMana:.4,potCd:8,potCdH:1.5,potCdM:1,potDropH:.10,potDropM:.07,mpRegC:[1.5,.01],mpCostK:1/1200,
  cryCommon:.035,cryCommonLow:.05,cryElite:.35,qCry:2,qCryBoss:3,qAncBoss:1,huntC:15,huntStep:5,huntMax:30,eliteC:3,eliteMax:6,qXp:.25,qXpBoss:.4,qXpPeak:1,
  forge:[1,1,1,.95,.9,.85,.6,.5,.42,.35,.25,.2,.14],fCry:n=>n<=6?1:n<=9?2:n===10?3:n===11?4:5,fAnc:n=>n<=10?0:n===11?1:2,fGold:n=>150*n*n,pity:.2,ancBonus:.2,
@@ -2615,8 +2617,8 @@ function zoneMid(z){const Z=ZONES[z],O=REG[Z.rg].o;let x=0,y=0;for(const c of Z.
  ['winterherald',12,'Arauto do Inverno','ranged',{model:'minion',col:0xb0c8f0,emi:0x10204a,sc:1.15,sp:2.6,r:.75,blink:1,ranged:{range:12,c:[.7,.9,1],sp:13}}],
  ['icecolossus',12,'Colosso de Gelo Eterno','big',{model:'warrior',col:0x8ab0d8,emi:0x0a2040,sc:2.1,sp:1.6,r:1.5,slam:1,wpn:'sk_axe',star:1}]];
  const ZC={5:'#9fe0a8',6:'#d8d878',7:'#80d0e8',8:'#60f0c0',9:'#b0d8ff',10:'#d0ecff',11:'#e8e0c8',12:'#f0f8ff'};
- NT.forEach(([k,z,n,role,o],i)=>{const K=ZK[z],Rr=ROLE[role],L=ZLV[z],w=L[1]-L[0],lo=L[0]+Math.round(w*(role==='big'?.4:role==='swarm'?0:(i%3)*.2)),hi=Math.min(L[1],lo+Math.round(w*.6));
-  TYPES[k]=Object.assign({n,z,lv:[lo,hi],fs:.03,hp:Math.round(1300*Math.pow(K,1.1)*Rr[0]),dmg:Math.round(63*K*Rr[1]),xp:Math.round(340*ZKX[z]*1.2*Rr[2]),c:o.ghost?'#c0d0ff':ZC[z],wpn:null},o)})}
+ NT.forEach(([k,z,n,role,o],i)=>{const K=ZK[z],Vh=VAEL[z]||VAEL0,Rr=ROLE[role],L=ZLV[z],w=L[1]-L[0],lo=L[0]+Math.round(w*(role==='big'?.4:role==='swarm'?0:(i%3)*.2)),hi=Math.min(L[1],lo+Math.round(w*.6));
+  TYPES[k]=Object.assign({n,z,lv:[lo,hi],fs:.03,hp:Math.round(1300*Math.pow(K,1.1)*Rr[0]*Vh[0]),dmg:Math.round(63*K*Rr[1]*Vh[1]),xp:Math.round(340*ZKX[z]*1.2*Rr[2]*Vh[2]),c:o.ghost?'#c0d0ff':ZC[z],wpn:null},o)})}
 const KA={ghoul:['beast','Lobo Carniçal',{fur:0x3a3430,eye:0xffc040,leg:.6}],acolyte:['goblin','Goblin Incendiário',{skin:0x3a4418,cloth:0x3a2a18,eye:0xffd040,w:.75,head:1.25}],
   specter:['ghost','Espectro Cinzento',{c:0x3a4050,eye:0x9fd0ff}],raider:['orc','Saqueador Orc',{skin:0x303a24,eye:0xff8020,w:1.15}],shaman:['goblin','Xamã Goblin',{skin:0x34401e,cloth:0x4a1a1a,eye:0x80ff80,w:.75,head:1.25}],
   brute:['golem','Golem de Magma',{skin:0x2a1a14,glow:0xff5010,eye:0xff7020}],headsman:['orc','Carrasco Orc',{skin:0x40281c,eye:0xff3010,w:1.25}],shade:['beast','Cão Infernal',{fur:0x1a1210,glow:0xff4010,eye:0xff5010,horn:1,mane:1.3}],
@@ -3000,7 +3002,7 @@ const BOSSES={1:{n:'Rei Ossudo',col:0xd8cfb0,emi:0x0a0806,lv:12,hp:2600,dmg:34,x
  4:{n:'Soberano do Vazio',col:0x3a2a5a,emi:0x2a0858,lv:44,hp:50000,dmg:150,xp:36000,sc:2.15,resp:600,first:240,c:'#c080ff',beam:0xa050ff,sum:'swarm',blink:1,wp:[23,24],z:4}};
 [[5,'Mãe do Lodo',0x3a5a40,0x061a08,'#8fe0a0',0x50ff90,'drowned',0],[6,'Ancião Podre',0x5a4a2a,0x141000,'#e0d070',0xd0e040,'thornghoul',0],[7,'Almirante Afogado',0x2a4a5a,0x02121a,'#70d0f0',0x40c0ff,'corsair',0],[8,'Leviatã de Ossos',0x1a2a24,0x00201a,'#50f0c0',0x20ffb0,'deephorror',1],
  [9,'Jarl Congelado',0x9ab0c8,0x081830,'#a8d8ff',0x80c8ff,'frostraider',0],[10,'Voz do Glaciar',0xc8e0f8,0x0a2040,'#d0f0ff',0xb0e8ff,'echo',1],[11,'Rei dos Gigantes',0xd8ccb0,0x100a04,'#f0e0c0',0xffe0a0,'snowreaper',0],[12,'Soberana da Geada Eterna',0x203858,0x102850,'#f0f8ff',0xe0f0ff,'winterherald',1]].forEach(([z,n,col,emi,c,beam,sum,blink])=>{const K=ZKX[z]; // chefes mantêm a força antiga (Vaz: chefes estão bem nivelados)
- BOSSES[z]={n,col,emi,lv:ZLV[z][1]+5,hp:Math.round(BAL.bossHp*Math.pow(ZK[z],BAL.bossHpE)/100)*100,dmg:BAL.bossDmZ[z]||Math.round(BAL.bossDm*Math.pow(ZK[z],BAL.bossDmE)),xp:Math.round(36000*K),sc:2+(z%4)*.08,resp:420+(z-5)*60,first:60+(z%4)*45,c,beam,sum,blink,wp:[ZW[z].bw,ZW[z].bst],z}});
+ BOSSES[z]={n,col,emi,lv:ZLV[z][1]+5,hp:Math.round(BAL.bossHp*Math.pow(ZK[z],BAL.bossHpE)*(VAEL[z]||VAEL0)[3]/100)*100,dmg:BAL.bossDmZ[z]||Math.round(BAL.bossDm*Math.pow(ZK[z],BAL.bossDmE)*(VAEL[z]||VAEL0)[4]),xp:Math.round(36000*K),sc:2+(z%4)*.08,resp:420+(z-5)*60,first:60+(z%4)*45,c,beam,sum,blink,wp:[ZW[z].bw,ZW[z].bst],z}});
 const bosses=[];const nearBoss=()=>{let b=null,d=1e9;for(const m of bosses)if(!m.dead&&regionAt(m.pos.x,m.pos.z)===regionAt(P.pos.x,P.pos.z)){const q=Math.hypot(m.pos.x-P.pos.x,m.pos.z-P.pos.z);if(q<d){d=q;b=m}}return b};
 function resetBoss(m,first){const B=m.bdef;if(B.sec)return hidReset(m,first);m.elite=true;m.sc=B.sc*1.7;m.lvl=B.lv;m.lvl0=B.lv;m.max=B.hp;m.hp=m.max;m.dmg=B.dmg;m.xp=B.xp;m.r=2.6;m.name=B.n;m.sp=2.6;m.baseE=m.kit==='glb'?monT(m).gemi:B.emi;m.summ=0;m.enr=0;
  for(const mt of m.mats){if(mt.emissive)mt.emissive.setHex(m.baseE);if(m.kit!=='glb'){mt.color.setHex(B.col);mt.roughness=.6}}
@@ -3017,7 +3019,7 @@ const nhB=new THREE.Box3(),nhT=new THREE.Box3();
 // tamanho: todo monstro comum fica do tamanho do herói ou maior (herói ~1,9 de altura)
 function sizeF(m,T){if(T.fsz!==undefined)return T.fsz;const os=m.g.scale.x;m.g.scale.setScalar(1);m.g.updateMatrixWorld(true);nhB.makeEmpty();m.g.traverse(o=>{if(!o.isMesh||o.userData.isOl||o===m.mark)return;if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();nhT.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);nhB.union(nhT)});m.g.scale.setScalar(os);
  const h=nhB.isEmpty()?0:nhB.max.y-m.g.position.y;let f=1.12;if(h>.2){const low=['beast','spider','serpent'].includes(T.kit),minH=low?1.6:2.35;f=Math.max(1.12,minH/(h*(T.sc||1)))}T.fsz=Math.min(T.kit==='serpent'?1.45:2.6,f);return T.fsz}
-function resetMon(m,first){if(m.boss)return resetBoss(m,first);if(m.temp){m.dead=1;m.resp=1e9;m.g.visible=false;return}const T=TYPES[m.type],elite=Math.random()<.07,fz=sizeF(m,T);m.sc=(T.sc||1)*fz*(elite?1.5:1);
+function resetMon(m,first){if(m.boss)return resetBoss(m,first);if(m.temp){m.dead=1;m.resp=1e9;m.g.visible=false;return}const T=TYPES[m.type],elite=Math.random()<(T.z>=9?.1:.07),fz=sizeF(m,T);m.sc=(T.sc||1)*fz*(elite?1.5:1);
  m.elite=elite;m.lvl=Math.floor(rnd(T.lv[0],T.lv[1]+1))+(elite?2:0);
  const f=1+(m.lvl-T.lv[0])*(T.fs||.22);m.max=Math.round(T.hp*f*(elite?3.5:1));m.hp=m.max;m.dmg=T.dmg*f*(elite?1.6:1);m.xp=Math.round(T.xp*f*(elite?4:1));m.lvl0=m.lvl;
  m.r=T.r*Math.min(1.6,fz)*(elite?1.5:1);m.name=(elite?'Elite: ':'')+T.n;m.sp=T.sp;m.baseE=m.kit==='glb'?(T.gemi||0):T.kit?0:T.ghost?0x2050a0:(T.emi||0);
