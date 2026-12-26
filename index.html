@@ -2480,10 +2480,13 @@ let wings=null,wingRim={value:.4};const WSTY=[{s:'b',b:0x1c0808,a:0xff4010},{s:'
 const wingU={uT:{value:0},uC1:{value:new THREE.Color(1.6,.28,.04)},uC2:{value:new THREE.Color(2.6,1.5,.45)},uA:{value:0},uN:{value:7},uM:{value:0},uG:{value:1}};
 const WB0={uB:{value:0},uPh:{value:0},uAm:{value:0},uFl:{value:0},uPv:{value:new THREE.Matrix4()},uPi:{value:new THREE.Matrix4()}};
 const newWB=()=>({uB:{value:1},uPh:{value:0},uAm:{value:0},uFl:{value:0},uPv:{value:new THREE.Matrix4()},uPi:{value:new THREE.Matrix4()}});
+function wingVS(sh,W){sh.uniforms.uWB=W.uB;sh.uniforms.uWPh=W.uPh;sh.uniforms.uWAm=W.uAm;sh.uniforms.uWFl=W.uFl;sh.uniforms.uWPv=W.uPv;sh.uniforms.uWPi=W.uPi;sh.uniforms.uWT=wingU.uT;
+  sh.vertexShader=sh.vertexShader.replace('void main() {','uniform float uWB,uWPh,uWAm,uWFl,uWT;uniform mat4 uWPv,uWPi;varying float vWD;\nvoid main() {').replace('#include <project_vertex>','vec4 wwp=modelMatrix*vec4(transformed,1.);vWD=0.;\nif(uWB>0.){vec4 lp=uWPi*wwp;float d=clamp(length(lp.xy)/1.75,0.,1.25);vWD=d;float th=uWAm*(sin(uWPh-1.6*d)-sin(uWPh))*d*1.2;float wc=cos(th),ws=sin(th);lp.xy=mat2(wc,ws,-ws,wc)*lp.xy;lp.z+=uWAm*.5*d*d*cos(uWPh-1.6*d)+uWFl*d*d*d*sin(uWT*9.+lp.x*6.+lp.y*4.5);wwp=uWPv*lp;}\nvec4 mvPosition=viewMatrix*wwp;gl_Position=projectionMatrix*mvPosition;')}
+function wingGlowObc(wb){return sh=>{wingVS(sh,wb||WB0)}}
 function wingObc(acc,rimK,wb){return sh=>{const W=wb||WB0;sh.uniforms.uWG=wingRim;sh.uniforms.uWC={value:new THREE.Color(acc)};sh.uniforms.uWK={value:rimK};
   sh.uniforms.uWB=W.uB;sh.uniforms.uWPh=W.uPh;sh.uniforms.uWAm=W.uAm;sh.uniforms.uWFl=W.uFl;sh.uniforms.uWPv=W.uPv;sh.uniforms.uWPi=W.uPi;sh.uniforms.uWT=wingU.uT;
-  sh.vertexShader=sh.vertexShader.replace('void main() {','uniform float uWB,uWPh,uWAm,uWFl,uWT;uniform mat4 uWPv,uWPi;\nvoid main() {').replace('#include <project_vertex>','vec4 wwp=modelMatrix*vec4(transformed,1.);\nif(uWB>0.){vec4 lp=uWPi*wwp;float d=clamp(length(lp.xy)/1.75,0.,1.25);float th=uWAm*(sin(uWPh-1.6*d)-sin(uWPh))*d*1.2;float wc=cos(th),ws=sin(th);lp.xy=mat2(wc,ws,-ws,wc)*lp.xy;lp.z+=uWAm*.5*d*d*cos(uWPh-1.6*d)+uWFl*d*d*d*sin(uWT*9.+lp.x*6.+lp.y*4.5);wwp=uWPv*lp;}\nvec4 mvPosition=viewMatrix*wwp;gl_Position=projectionMatrix*mvPosition;');
-  sh.fragmentShader=sh.fragmentShader.replace('void main() {','uniform float uWG,uWK;uniform vec3 uWC;\nvoid main() {').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n{float r=1.-abs(dot(normal,normalize(vViewPosition)));totalEmissiveRadiance+=uWC*pow(r,2.6)*uWG*uWK;}')}}
+  wingVS(sh,W);
+  sh.fragmentShader=sh.fragmentShader.replace('void main() {','uniform float uWG,uWK;uniform vec3 uWC;varying float vWD;\nvoid main() {').replace('#include <color_fragment>','#include <color_fragment>\n{float tp=smoothstep(.72,1.18,vWD);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*1.3+.05,tp*.55);}').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n{float r=1.-abs(dot(normal,normalize(vViewPosition)));totalEmissiveRadiance+=uWC*pow(r,2.6)*uWG*uWK;totalEmissiveRadiance+=uWC*smoothstep(.85,1.2,vWD)*(.05+.25*uWG)*(.4+uWK);}')}}
 function wingMat(c,met,rough,acc,rimK){const m=new THREE.MeshStandardMaterial({color:c,metalness:met,roughness:rough,side:THREE.DoubleSide});m.envMap=makeEnv();m.envMapIntensity=1.3;
  m.userData.wo=[acc,rimK];m.onBeforeCompile=wingObc(acc,rimK,null);return m}
 const wingProto={};
@@ -2506,7 +2509,7 @@ function wingSide(t){if(wingProto[t])return wingProto[t];const D=WING[t],St=WSTY
   if(tier>=3){for(const f of F)put(new THREE.ConeGeometry(.03,.18,7).translate(0,.09,0),f,f.clone().sub(W),accM);
    const sp2=new THREE.Shape();sp2.moveTo(.05,-.05);sp2.lineTo(.5,.2);sp2.quadraticCurveTo(.55,-.35,.18,-.78);sp2.lineTo(.05,-.05);const m3=new THREE.Mesh(new THREE.ShapeGeometry(sp2,8),body);m3.position.z=-.04;g.add(m3)}}
  else if(St.s==='m'){const A=[new V(.06,.02,0),new V(.34,.36,.02),new V(.78,.84,.06),new V(1.3,1.08,.1)],curve=new THREE.CatmullRomCurve3(A);tip.position.copy(A[3]);
-  const glow=new THREE.MeshBasicMaterial({color:new THREE.Color(St.a).multiplyScalar(1.8),toneMapped:false});
+  const glow=new THREE.MeshBasicMaterial({color:new THREE.Color(St.a).multiplyScalar(1.8),toneMapped:false});glow.userData.wg=1;
   for(let i=0;i<3;i++){const a=curve.getPointAt(i/3),b=curve.getPointAt((i+1)/3);const L=a.distanceTo(b);const seg=new THREE.Mesh(new THREE.BoxGeometry(.07,L*.92,.07).translate(0,L/2,0),bone);seg.position.copy(a);seg.quaternion.setFromUnitVectors(up,b.clone().sub(a).normalize());g.add(seg);
    const j=new THREE.Mesh(new THREE.CylinderGeometry(.065,.065,.1,10).rotateX(Math.PI/2),body2);j.position.copy(a);g.add(j);const jl=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.11,8).rotateX(Math.PI/2),glow);jl.position.copy(a);g.add(jl)}
   put(new THREE.ConeGeometry(.05,.28,4).translate(0,.14,0),A[3],new V(.7,1,0),body2);
@@ -2522,14 +2525,15 @@ function wingSide(t){if(wingProto[t])return wingProto[t];const D=WING[t],St=WSTY
   const n=[8,11,14,16,18][tier-1],crys=St.s==='c';
   const layer=(k,lenK,wd,z,mat,ofs)=>{for(let j=0;j<n;j++){const t=j/(n-1),p=curve.getPointAt(.18+.8*t),dir=new V(.12,-1,0).lerp(new V(1,.42,0),Math.pow(t,1.05)).normalize(),len=(.62+.62*t)*lenK*[1,1,1.12,1.2,1.28][tier-1];
     const geo=crys?shardGeo(len,wd*.42):bladeGeo(len,ang?wd*1.35:wd,.022);const m=put(geo,p.clone().add(new V(0,0,z+.012*j)),dir,mat,crys?.45:.12+ofs);}};
-  layer(0,1,.15,0,body,0);if(tier>=2)layer(1,.62,.13,-.05,body2,.08);if(tier>=3)layer(2,.36,.11,-.09,body,.04);if(tier>=4)layer(3,.22,.09,-.12,body2,.1);
+  layer(0,1,.15,0,body,0);if(tier>=2)layer(1,.62,.13,-.05,body2,.08);
+  if(!crys){const nc=Math.round(n*.55);for(let j=0;j<nc;j++){const t=j/(nc-1),p=curve.getPointAt(.08+.5*t),dir=new V(.25,-1,0).lerp(new V(1,.15,0),t*.7).normalize(),len=(.22+.12*t)*(ang?1.15:1);put(bladeGeo(len,ang?.15:.11,.02),p.clone().add(new V(0,0,.035+.006*j)),dir,body2,.2)}}if(tier>=3)layer(2,.36,.11,-.09,body,.04);if(tier>=4)layer(3,.22,.09,-.12,body2,.1);
   if(tier>=2)for(let i=0;i<3;i++)put(new THREE.ConeGeometry(.026,.18-.03*i,7).translate(0,.09-.015*i,0),curve.getPointAt(.3+i*.2),new V(-.5,1,-.3),accM);}
  if(tier>=4){for(let i=0;i<(tier>=5?7:4);i++){const p=new V(.1+i*.05,.05-i*.02,-.02);put(new THREE.ConeGeometry(.035,.3+.06*i,7).translate(0,.15+.03*i,0),p,new V(.35+i*.1,-1,-.1),accM)}}
  if(tier>=5){const low=new THREE.Group();for(const c of[...g.children])if(c.isMesh)low.add(c.clone());low.scale.setScalar(.55);low.rotation.z=-.95;low.position.set(.04,-.12,-.07);g.add(low)}
  return wingProto[t]=g}
 function buildWings(){wings=new THREE.Group();wings.position.set(0,1.15,-.3);wings.scale.setScalar(1.15);wings.userData.t=-1;wings.userData.sc=1.15;
  for(const sgn of[-1,1]){const piv=new THREE.Group();piv.scale.x=sgn;piv.userData.s=sgn;piv.userData.wb=newWB();piv.userData.mc=new Map();wings.add(piv)}wings.userData.ph=0;wings.userData.st={om:2.2,am:.1,sw:WANG+.12,lf:0,ba:.18,fl:.015};wings.userData.qb=new THREE.Quaternion();hero.add(wings)}
-function setWingModel(t){if(!wings||wings.userData.t===t)return;wings.userData.t=t;for(const piv of wings.children){while(piv.children.length)piv.remove(piv.children[0]);const m=wingSide(t).clone();m.userData.tip=m.children.find(c=>!c.isMesh);const mc=piv.userData.mc,wb=piv.userData.wb;m.traverse(o=>{if(!o.isMesh||!o.material.userData.wo)return;let c=mc.get(o.material);if(!c){c=o.material.clone();c.userData.wo=o.material.userData.wo;c.onBeforeCompile=wingObc(c.userData.wo[0],c.userData.wo[1],wb);mc.set(o.material,c)}o.material=c});piv.add(m)}}
+function setWingModel(t){if(!wings||wings.userData.t===t)return;wings.userData.t=t;for(const piv of wings.children){while(piv.children.length)piv.remove(piv.children[0]);const m=wingSide(t).clone();m.userData.tip=m.children.find(c=>!c.isMesh);const mc=piv.userData.mc,wb=piv.userData.wb;m.traverse(o=>{if(!o.isMesh)return;const om=o.material;if(!om.userData.wo&&!om.userData.wg)return;let c=mc.get(om);if(!c){c=om.clone();c.userData.wo=om.userData.wo;c.userData.wg=om.userData.wg;c.onBeforeCompile=om.userData.wo?wingObc(om.userData.wo[0],om.userData.wo[1],wb):wingGlowObc(wb);mc.set(om,c)}o.material=c});piv.add(m)}}
 
 let backH=null,wOnBack=-1;const wHome=new Map();
 function stepSheath(){if(!hero||!chestB)return;const w=P.eq.w;
@@ -5630,5 +5634,6 @@ $('imps').onclick=()=>{const b=$('savebox');if(b.style.display!=='block'||b.valu
 <!--v40-pontos-->
 <!--v41-dragao-->
 <!--v53-asas-->
+<!--v53b-asas-->
 </body>
 </html>
