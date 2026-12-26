@@ -2478,9 +2478,14 @@ function buildAuras(){const t=auraTex();const mk=()=>{const sp=new THREE.Sprite(
  auraRing=new THREE.Mesh(new THREE.PlaneGeometry(2.8,2.8),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(rc),color:0xffffff,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false,side:THREE.DoubleSide}));auraRing.rotation.x=-Math.PI/2;scene.add(auraRing);buildSigils()}
 let wings=null,wingRim={value:.4};const WSTY=[{s:'b',b:0x1c0808,a:0xff4010},{s:'f',b:0xb8b4ac,a:0xfff0c0},{s:'m',b:0x2a2c30,a:0x40c0ff},{s:'m',b:0x1e2026,a:0x60d8ff},{s:'f',b:0xd8d4c8,a:0xffe090},{s:'b',b:0x140404,a:0xff2a08},{s:'b',b:0x180606,a:0xff5a10},{s:'f',b:0xe8e4da,a:0xffd060},{s:'m',b:0x16181e,a:0x8a70ff},{s:'b',b:0x0e0202,a:0xff1800},{s:'f',b:0xf2efe6,a:0xffc840},{s:'m',b:0x101216,a:0x30ffd0},{s:'b',b:0x080202,a:0xffa020},{s:'f',b:0xfffcf4,a:0xffe8a0},{s:'m',b:0x0a0a0e,a:0xc040ff}];
 const wingU={uT:{value:0},uC1:{value:new THREE.Color(1.6,.28,.04)},uC2:{value:new THREE.Color(2.6,1.5,.45)},uA:{value:0},uN:{value:7},uM:{value:0},uG:{value:1}};
+const WB0={uB:{value:0},uPh:{value:0},uAm:{value:0},uFl:{value:0},uPv:{value:new THREE.Matrix4()},uPi:{value:new THREE.Matrix4()}};
+const newWB=()=>({uB:{value:1},uPh:{value:0},uAm:{value:0},uFl:{value:0},uPv:{value:new THREE.Matrix4()},uPi:{value:new THREE.Matrix4()}});
+function wingObc(acc,rimK,wb){return sh=>{const W=wb||WB0;sh.uniforms.uWG=wingRim;sh.uniforms.uWC={value:new THREE.Color(acc)};sh.uniforms.uWK={value:rimK};
+  sh.uniforms.uWB=W.uB;sh.uniforms.uWPh=W.uPh;sh.uniforms.uWAm=W.uAm;sh.uniforms.uWFl=W.uFl;sh.uniforms.uWPv=W.uPv;sh.uniforms.uWPi=W.uPi;sh.uniforms.uWT=wingU.uT;
+  sh.vertexShader=sh.vertexShader.replace('void main() {','uniform float uWB,uWPh,uWAm,uWFl,uWT;uniform mat4 uWPv,uWPi;\nvoid main() {').replace('#include <project_vertex>','vec4 wwp=modelMatrix*vec4(transformed,1.);\nif(uWB>0.){vec4 lp=uWPi*wwp;float d=clamp(length(lp.xy)/1.75,0.,1.25);float th=uWAm*(sin(uWPh-1.6*d)-sin(uWPh))*d*1.2;float wc=cos(th),ws=sin(th);lp.xy=mat2(wc,ws,-ws,wc)*lp.xy;lp.z+=uWAm*.5*d*d*cos(uWPh-1.6*d)+uWFl*d*d*d*sin(uWT*9.+lp.x*6.+lp.y*4.5);wwp=uWPv*lp;}\nvec4 mvPosition=viewMatrix*wwp;gl_Position=projectionMatrix*mvPosition;');
+  sh.fragmentShader=sh.fragmentShader.replace('void main() {','uniform float uWG,uWK;uniform vec3 uWC;\nvoid main() {').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n{float r=1.-abs(dot(normal,normalize(vViewPosition)));totalEmissiveRadiance+=uWC*pow(r,2.6)*uWG*uWK;}')}}
 function wingMat(c,met,rough,acc,rimK){const m=new THREE.MeshStandardMaterial({color:c,metalness:met,roughness:rough,side:THREE.DoubleSide});m.envMap=makeEnv();m.envMapIntensity=1.3;
- m.onBeforeCompile=sh=>{sh.uniforms.uWG=wingRim;sh.uniforms.uWC={value:new THREE.Color(acc)};sh.uniforms.uWK={value:rimK};
-  sh.fragmentShader=sh.fragmentShader.replace('void main() {','uniform float uWG,uWK;uniform vec3 uWC;\nvoid main() {').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n{float r=1.-abs(dot(normal,normalize(vViewPosition)));totalEmissiveRadiance+=uWC*pow(r,2.6)*uWG*uWK;}')};return m}
+ m.userData.wo=[acc,rimK];m.onBeforeCompile=wingObc(acc,rimK,null);return m}
 const wingProto={};
 function wingSide(t){if(wingProto[t])return wingProto[t];const D=WING[t],St=WSTY[t],tier=D.tier,V=THREE.Vector3,up=new V(0,1,0),g=new THREE.Group();
  const dark=new THREE.Color(St.b).multiplyScalar(.6).getHex();
@@ -2523,8 +2528,8 @@ function wingSide(t){if(wingProto[t])return wingProto[t];const D=WING[t],St=WSTY
  if(tier>=5){const low=new THREE.Group();for(const c of[...g.children])if(c.isMesh)low.add(c.clone());low.scale.setScalar(.55);low.rotation.z=-.95;low.position.set(.04,-.12,-.07);g.add(low)}
  return wingProto[t]=g}
 function buildWings(){wings=new THREE.Group();wings.position.set(0,1.15,-.3);wings.scale.setScalar(1.15);wings.userData.t=-1;wings.userData.sc=1.15;
- for(const sgn of[-1,1]){const piv=new THREE.Group();piv.scale.x=sgn;piv.userData.s=sgn;wings.add(piv)}hero.add(wings)}
-function setWingModel(t){if(!wings||wings.userData.t===t)return;wings.userData.t=t;for(const piv of wings.children){while(piv.children.length)piv.remove(piv.children[0]);const m=wingSide(t).clone();m.userData.tip=m.children.find(c=>!c.isMesh);piv.add(m)}}
+ for(const sgn of[-1,1]){const piv=new THREE.Group();piv.scale.x=sgn;piv.userData.s=sgn;piv.userData.wb=newWB();piv.userData.mc=new Map();wings.add(piv)}wings.userData.ph=0;wings.userData.st={om:2.2,am:.1,sw:WANG+.12,lf:0,ba:.18,fl:.015};wings.userData.qb=new THREE.Quaternion();hero.add(wings)}
+function setWingModel(t){if(!wings||wings.userData.t===t)return;wings.userData.t=t;for(const piv of wings.children){while(piv.children.length)piv.remove(piv.children[0]);const m=wingSide(t).clone();m.userData.tip=m.children.find(c=>!c.isMesh);const mc=piv.userData.mc,wb=piv.userData.wb;m.traverse(o=>{if(!o.isMesh||!o.material.userData.wo)return;let c=mc.get(o.material);if(!c){c=o.material.clone();c.userData.wo=o.material.userData.wo;c.onBeforeCompile=wingObc(c.userData.wo[0],c.userData.wo[1],wb);mc.set(o.material,c)}o.material=c});piv.add(m)}}
 
 let backH=null,wOnBack=-1;const wHome=new Map();
 function stepSheath(){if(!hero||!chestB)return;const w=P.eq.w;
@@ -2538,7 +2543,12 @@ function stepSheath(){if(!hero||!chestB)return;const w=P.eq.w;
  backH.attach(wm);wm.position.set(0,0,0);wm.quaternion.setFromEuler(new THREE.Euler(0,0,Math.PI*.78+Math.PI));const bb=new THREE.Box3().setFromObject(wm),c=bb.getCenter(new THREE.Vector3());backH.worldToLocal(c);wm.position.sub(c);wOnBack=want}
 const WANG=.78;
 function stepWings(dt,now){stepSheath();if(!wings)return;if(chestB){chestB.getWorldPosition(tmpV);hero.worldToLocal(tmpV);wings.position.set(0,tmpV.y+.08,tmpV.z-.3)}const on=wingsOn();wingU.uA.value+=((on?1:0)-wingU.uA.value)*Math.min(1,dt*3);wings.visible=wingU.uA.value>.01;wings.scale.setScalar(wings.userData.sc*(.3+.7*wingU.uA.value));wingU.uT.value=now/1000;
- const fl=moving?.32:.16,sp=moving?8:3;for(const w of wings.children)w.rotation.y=w.userData.s*(WANG+Math.sin(now/1000*sp)*fl);
+ {const U=wings.userData,S=U.st,fly=flying(),atk=!!(P.act&&!P.act.soft);
+  const T=fly?(moving?{om:8.5,am:.3,sw:WANG+.3,lf:.02,ba:.32,fl:.05}:{om:5.4,am:.36,sw:WANG-.04,lf:.06,ba:.36,fl:.03}):(moving?{om:4,am:.13,sw:WANG+.22,lf:-.02,ba:.22,fl:.03}:{om:2.2,am:.1,sw:WANG+.12,lf:0,ba:.18,fl:.015});
+  if(atk){T.sw+=.32;T.am*=.45;T.lf+=.14;T.ba*=.6}const k=Math.min(1,dt*3);for(const q in T)S[q]+=(T[q]-S[q])*k;U.ph+=S.om*dt;
+  if(chestB&&chestB.matrixWorld){const qc=new THREE.Quaternion(),qh=new THREE.Quaternion(),sv=new THREE.Vector3();chestB.matrixWorld.decompose(sv,qc,new THREE.Vector3());hero.matrixWorld.decompose(sv,qh,new THREE.Vector3());const qr=qh.invert().multiply(qc);if(!U.qi){U.qb.copy(qr);U.qi=1}U.qb.slerp(qr,Math.min(1,dt*.6));wings.quaternion.copy(new THREE.Quaternion().slerp(qr.multiply(U.qb.clone().invert()),.85))}
+  hero.updateMatrix();wings.updateMatrix();
+  for(const w of wings.children){const sg=w.userData.s;w.rotation.y=sg*S.sw;w.rotation.z=sg*(S.lf+S.am*Math.sin(U.ph));w.updateMatrix();const wb=w.userData.wb;if(wb){wb.uPh.value=U.ph;wb.uAm.value=S.ba;wb.uFl.value=S.fl;wb.uPv.value.multiplyMatrices(hero.matrix,wings.matrix).multiply(w.matrix);wb.uPi.value.copy(wb.uPv.value).invert()}}}
  if(on){const Ws=WSTY[P.eq.x.t],tr=WING[P.eq.x.t].tier;if(Ws.s==='m'&&Math.random()<dt*(2+tr*1.5)){const pv=wings.children[Math.random()<.5?0:1].children[0];const a=new THREE.Vector3(),b=new THREE.Vector3();wings.getWorldPosition(a);(pv&&pv.userData.tip||wings).getWorldPosition(b);const c=hex3(Ws.a);let px=a.x,py=a.y+.2,pz=a.z;const N=9;for(let k=1;k<=N;k++){const f=k/N,x=a.x+(b.x-a.x)*f+(k<N?rnd(-.18,.18):0),y=a.y+.2+(b.y-a.y-.2)*f+(k<N?rnd(-.18,.18):0),z=a.z+(b.z-a.z)*f+(k<N?rnd(-.18,.18):0);for(let q=0;q<3;q++){const u=q/3;emit(px+(x-px)*u,py+(y-py)*u,pz+(z-pz)*u,0,0,0,Math.min(1,c[0]*.6+.5),Math.min(1,c[1]*.6+.5),1,rnd(.08,.14),.12,0,1)}px=x;py=y;pz=z}}
    if(Ws.s==='b'&&Math.random()<dt*(3+tr*2)){wings.getWorldPosition(tmpV);emit(tmpV.x+rnd(-1.2,1.2)*tr*.4,tmpV.y+rnd(-.3,.8),tmpV.z+rnd(-.4,.4),rnd(-.2,.2),rnd(.6,1.6),rnd(-.2,.2),1,rnd(.25,.5),.05,rnd(.08,.16),rnd(.8,1.4),.3,1)}}
  if(on&&Math.random()<dt*14){const cc=hex3(WSTY[P.eq.x.t].a).map(v=>v*2.5);{const pv=wings.children[Math.random()<.5?0:1].children[0];(pv&&pv.userData.tip||pv||wings).getWorldPosition(tmpV)}emit(tmpV.x+rnd(-.3,.3),tmpV.y+rnd(-.3,.3),tmpV.z+rnd(-.3,.3),0,rnd(-.4,.4),0,Math.min(1,cc[0]/2.5),Math.min(1,cc[1]/2.5),Math.min(1,cc[2]/2.5),rnd(.3,.5),rnd(.5,.9),-.5,1,rnd(-2,2))}}
@@ -5466,7 +5476,7 @@ function mpStep(dt,now){if(!MP.on||!MP.room||!hero)return;
   M.root.rotation.y=lerpAng(M.root.rotation.y,mpNum(pr.ry,-20,20,0),Math.min(1,dt*16));M.root.rotation.x=mpNum(pr.rx,-1,1,0);
   const an=typeof pr.a==='string'?pr.a:'Idle',q=pr.q|0;if(an!==p.a||(pr.o&&q!==p.seq)){p.a=an;p.seq=q;if(M.A.acts[an]){M.A.play(an,!!pr.o,0,.1);if(M.A.cur)M.A.cur.timeScale=mpNum(pr.ts,.05,8,1)}}
   M.A.mixer.update(dt);for(const [b,v] of M.fix)b.scale.copy(v);drgPetRemote(M,pr.e,dt,now);
-  if(M.wg){if(M.chest){M.chest.getWorldPosition(tmpV);M.root.worldToLocal(tmpV);M.wg.position.set(0,tmpV.y+.08,tmpV.z-.3)}const mv=an==='Running_A'||an==='Jump_Idle',fl=mv?.32:.16,sp=mv?8:3;for(const w of M.wg.children)w.rotation.y=w.userData.s*(WANG+Math.sin(now/1000*sp)*fl)}
+  if(M.wg){if(M.chest){M.chest.getWorldPosition(tmpV);M.root.worldToLocal(tmpV);M.wg.position.set(0,tmpV.y+.08,tmpV.z-.3)}const mv=an==='Running_A'||an==='Jump_Idle',ph=now/1000*(mv?8.5:5.4);for(const w of M.wg.children){w.rotation.y=w.userData.s*(WANG+(mv?.3:-.04));w.rotation.z=w.userData.s*((mv?.02:.06)+(mv?.3:.36)*Math.sin(ph))}}
   const [sx,sy,vis]=toScreen(p.x,p.y+2.55,p.z);
   if(vis&&sx>-200&&sx<W+200&&sy>-100&&sy<H+100){p.lb.style.display='block';const t=`${p.name} · Nv ${mpNum(pr.lv,1,999,1)}${pr.rb?' · R'+mpNum(pr.rb,0,99,0):''}`;if(p.lb.textContent!==t)p.lb.textContent=t;p.lb.style.transform=`translate(${sx}px,${sy}px) translate(-50%,-100%)`;
    const on=p.bbT>now;p.bb.style.display=on?'block':'none';if(on)p.bb.style.transform=`translate(${sx}px,${sy-26}px) translate(-50%,-100%)`}
@@ -5526,8 +5536,8 @@ function frame0(now){const raw=(now-last)/1000;last=now;const dt=Math.min(.05,ra
   const reg=(inSafe()?.12:P.combat>0?.004:.02)*(P.drgHeal>0?.2:1);P.hp=Math.min(s.hpMax,P.hp+s.hpMax*reg*dt);P.mp=Math.min(s.mpMax,P.mp+(P.combat>0&&!inSafe()?BAL.mpRegC[0]+s.mpMax*BAL.mpRegC[1]:2.5+s.mpMax*.015+(inSafe()?8:0))*dt);
   for(let i=drops.length-1;i>=0;i--){const d=drops[i];if(d.kind!=='eq'&&Math.hypot(d.g.position.x-P.pos.x,d.g.position.z-P.pos.z)<1.2)pickup(d)}
   if(!P.act)heroA.play(moving?(flying()?'Jump_Idle':'Running_A'):'Idle',false,0,.18)}
- const fT=flying()&&P.dead<=0?(moving?1.15:.6)+Math.sin(now*.0028)*.12:0;P.fy+=(fT-P.fy)*Math.min(1,dt*4);
- hero.position.set(P.pos.x+(P.kbx||0),P.fy+legLift+leapY,P.pos.z+(P.kbz||0));if(P.kbx||P.kbz){const f=Math.exp(-dt*10);P.kbx*=f;P.kbz*=f;if(Math.abs(P.kbx)+Math.abs(P.kbz)<.003)P.kbx=P.kbz=0}hero.rotation.y=lerpAng(hero.rotation.y,P.rot,Math.min(1,dt*16));hero.rotation.x+=(((flying()&&moving)?.17:0)-hero.rotation.x)*Math.min(1,dt*6);stepSpin(dt);
+ const hov=flying()&&P.dead<=0&&!moving,tS=now/1000,fT=flying()&&P.dead<=0?(moving?1.15:.78+Math.sin(tS*2.1)*.11+(wings?Math.sin(wings.userData.ph-2.4)*.025:0)):0;P.fy+=(fT-P.fy)*Math.min(1,dt*(hov?3:4));
+ hero.position.set(P.pos.x+(P.kbx||0),P.fy+legLift+leapY,P.pos.z+(P.kbz||0));if(P.kbx||P.kbz){const f=Math.exp(-dt*10);P.kbx*=f;P.kbz*=f;if(Math.abs(P.kbx)+Math.abs(P.kbz)<.003)P.kbx=P.kbz=0}hero.rotation.y=lerpAng(hero.rotation.y,P.rot,Math.min(1,dt*16));hero.rotation.x+=(((flying()&&moving)?.17:hov?.05+Math.sin(tS*2.1+1.2)*.025:0)-hero.rotation.x)*Math.min(1,dt*6);hero.rotation.z+=((hov?Math.sin(tS*1.05)*.035:0)-hero.rotation.z)*Math.min(1,dt*4);stepSpin(dt);
  heroA.mixer.update(hStop>0?dt*.06:dt);if(hStop>0)hStop-=dt;for(const [b,v] of boneFix)b.scale.copy(v);stepWings(dt,now);try{mpStep(dt,now)}catch(e){console.error("mp",e)}stepGlow(now);stepSetAura(dt,now);RZ.step(dt,now,!!hero&&hero.visible,emit);GEM.tick(now);heroL.position.set(P.pos.x,2.6,P.pos.z+.6);
  drgWpFx(dt);if(P.eq.w.l>=3&&!drgWp()&&Math.random()<dt*(3+gK(P.eq.w.l)*30)){weaponMeshes[P.eq.w.t].getWorldPosition(tmpV);const c=hex3(lvlColor(P.eq.w.l));emit(tmpV.x+rnd(-.12,.12),tmpV.y+rnd(-.1,.7),tmpV.z+rnd(-.12,.12),0,rnd(.2,.6),0,c[0],c[1],c[2],rnd(.12,.22),.45,0,P.eq.w.l>=9?2:0)}
  for(const m of mons){if(m.drg){drgTick(m,dt,now);continue}
@@ -5619,5 +5629,6 @@ $('imps').onclick=()=>{const b=$('savebox');if(b.style.display!=='block'||b.valu
 <!--v39-economia-->
 <!--v40-pontos-->
 <!--v41-dragao-->
+<!--v53-asas-->
 </body>
 </html>
