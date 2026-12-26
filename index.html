@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<!--v37-raridade--><!--v38-gemas--><!--v44--><title>Cinzarra</title>
+<!--v37-raridade--><!--v38-gemas--><!--v44--><!--v45--><title>Cinzarra</title>
 <meta name="claude:search" content="Protótipo jogável de RPG de ação de fantasia em 3D no navegador, com câmera isométrica. O jogador controla um cavaleiro animado, clica para andar e atacar esqueletos, usa duas habilidades com efeitos de partículas, coleta itens e ouro, e forja equipamentos de +1 a +11. Tem contador de FPS sem trava de 60, taxa do monitor detectada, inventário e loja numa praça de pedra.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Alegreya+Sans:wght@400;700&display=swap" rel="stylesheet">
@@ -1522,6 +1522,17 @@ function legArmor(pk){if(pk in legArm)return legArm[pk];const src=(basePart[pk]|
 function rigGenerated(){const mk=(rig,mesh,o,tint)=>{const r=THREE.autoRig(GL[rig],GL[mesh],o);r.mesh.material.metalness=o.metal;r.mesh.material.roughness=o.rough;r.mesh.material.color.setScalar(tint);GL[rig]={scene:r.root,animations:r.clips};if(rig==='knight'){GL.heroBody=r.mesh;GL.heroMarks=r.marks}};
  mk('knight','genHero',{height:2.2,metal:.5,rough:.42,remap:T=>{try{return baseMarks(T)}catch(e){console.error('marcos base',e);return null}}},1.35);mk('minion','genSkel',{height:2.05,metal:.05,rough:.7},1.25);mk('warrior','genUndead',{height:2.55,rotY:Math.PI,metal:.45,rough:.5},1.6)}
 const CHK=18,CHUNKS=[],chFr=new THREE.Frustum(),chM=new THREE.Matrix4(),chS=new THREE.Sphere();
+// v45: antes de desenhar, esconde quem está fora da câmera e devolve logo depois; quem está escondido não atualiza matrizes
+const offL=[],offS=new THREE.Sphere(),offF=new THREE.Frustum(),offM=new THREE.Matrix4(),offO=new WeakSet(),matUp=THREE.Object3D.prototype.updateMatrixWorld;
+function matVis(f){if(this.visible)matUp.call(this,f)}
+function offOne(g,r){if(!offO.has(g)){offO.add(g);g.updateMatrixWorld=matVis}if(!g.visible)return;offS.center.copy(g.position);offS.center.y+=r*.35;offS.radius=r;if(!offF.intersectsSphere(offS)){g.visible=false;offL.push(g)}}
+function offCull(){cam.updateMatrixWorld();offF.setFromProjectionMatrix(offM.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
+ for(const m of mons)if(m.g.parent===scene)offOne(m.g,m.boss?16:Math.max(5,(m.kH||1.4)*(m.sc||1)*2.2));for(const n of NPCS)if(n.g.parent===scene)offOne(n.g,5)}
+function offBack(){for(const g of offL)g.visible=true;offL.length=0}
+// peças do mesmo corpo com os mesmos ossos usam um esqueleto só (uma conta e um envio à placa por quadro, em vez de um por peça)
+{const cl0=THREE.SkeletonUtils.clone;THREE.SkeletonUtils.clone=function(src){const out=cl0.call(this,src),L=[];out.traverse(o=>{if(!o.isSkinnedMesh)return;const a=o.skeleton;
+ for(const b of L)if(b.bones.length===a.bones.length&&b.bones.every((x,i)=>x===a.bones[i])&&b.boneInverses.every((x,i)=>x===a.boneInverses[i]||x.elements.every((v,j)=>Math.abs(v-a.boneInverses[i].elements[j])<1e-6))){o.skeleton=b;return}
+ L.push(a)});return out}}
 function cullChunks(){cam.updateMatrixWorld();chM.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);chFr.setFromProjectionMatrix(chM);const hx=P.pos.x,hz=P.pos.z;
  for(const k of CHUNKS){if(!k.w){k.par.updateMatrixWorld(true);k.w=k.c.clone().applyMatrix4(k.par.matrixWorld)}const d=Math.hypot(k.w.x-hx,k.w.z-hz)-k.r;const sh=k.cast&&d<26;chS.center.copy(k.w);chS.radius=k.r;
   k.im.visible=sh||(d<k.far+zoom*1.3&&chFr.intersectsSphere(chS));k.im.castShadow=sh}}
@@ -4443,7 +4454,7 @@ function frame0(now){const raw=(now-last)/1000;last=now;const dt=Math.min(.05,ra
  sun.position.set(P.pos.x+30,40,P.pos.z+12);sun.target.position.set(P.pos.x,0,P.pos.z);
  if(mouse.in)pickHover();updHud();
  saveT+=dt;if(saveT>8){saveT=0;save()}
- drawMap(now);gradePass.uniforms.uT.value=now*.001%100;for(const q of mist){q.position.set(P.pos.x,q.userData.y,P.pos.z);q.material.uniforms.uT.value=now*.001;q.material.uniforms.cp.value.copy(P.pos)}R.info.reset();if(bloomOn)composer.render(dt);else R.render(scene,cam)}
+ drawMap(now);gradePass.uniforms.uT.value=now*.001%100;for(const q of mist){q.position.set(P.pos.x,q.userData.y,P.pos.z);q.material.uniforms.uT.value=now*.001;q.material.uniforms.cp.value.copy(P.pos)}R.info.reset();offCull();try{if(bloomOn)composer.render(dt);else R.render(scene,cam)}finally{offBack()}}
 
 resize();setRes(1);setShadow(2);setBloom(true);
 loadAll().then(()=>{
