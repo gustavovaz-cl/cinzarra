@@ -1893,7 +1893,7 @@ function setupWorld(){const n0=scene.children.length;
    for(const k in cells){const L=cells[k],im=new THREE.InstancedMesh(m.geometry,mat,L.length),c=new THREE.Vector3();L.forEach(t=>c.add(new THREE.Vector3(t.x,t.y||0,t.z)));c.divideScalar(L.length);let rad=0;
     L.forEach((t,i)=>{dummy.position.set(t.x,t.y||0,t.z);dummy.rotation.set(0,t.r||0,0);dummy.scale.setScalar(t.s||1);dummy.updateMatrix();M4.multiplyMatrices(dummy.matrix,rel);im.setMatrixAt(i,M4);rad=Math.max(rad,Math.hypot(t.x-c.x,(t.y||0)-c.y,t.z-c.z)+r0*(t.s||1))});
     im.castShadow=cast;im.receiveShadow=recv;im.frustumCulled=false;if(tc!=null){const C=new THREE.Color(tc),q=new THREE.Color();for(let i=0;i<L.length;i++){q.copy(C).multiplyScalar(rnd(.85,1.12));im.setColorAt(i,q)}im.instanceColor.needsUpdate=true}par.add(im);CHUNKS.push({im,c,r:rad,cast,par,w:null,far:r0<2.5?0:14})}}}
- const via0=VIA.plan(0),via1=VIA.plan(1),via2=VIA.plan(2);VIA.make(0,scene,via0);
+ REGVIA=REG.map((_,r)=>VIA.plan(r));VIA.make(0,scene,REGVIA[0]);
  const okSpot=(x,z,min)=>Math.hypot(x,z)>Math.max(min,SAFE+4)&&pathD(x,z)>3.8&&VIA.free(x,z);
  const spots=(n,rmin,rmax,min,extra={})=>{const out=[];for(let i=0;i<n;i++){let x,z,t=0;do{const a=Math.random()*6.28,r=rnd(rmin,rmax);x=Math.cos(a)*r;z=Math.sin(a)*r;t++}while(!okSpot(x,z,min)&&t<25);out.push({x,z,r:Math.random()*6.28,...extra})}return out};
  const kinds=['tree1','tree2','tree3','tree4','tree5','bare1','bare2'];const byKind={};kinds.forEach(k=>byKind[k]=[]);
@@ -1909,9 +1909,14 @@ function setupWorld(){const n0=scene.children.length;
  const rub=spots(13,32,132,28);instanced('rubble',rub.map(t=>({...t,s:.9})),true,false,true);rub.forEach(t=>trees.push({x:t.x,z:t.z,rad:2.4}));
  VCITY.make(0,scene);
  REGG[0]=new THREE.Group();for(const o of scene.children.slice(n0))REGG[0].add(o);if(GROUND0)REGG[0].add(GROUND0);scene.add(REGG[0]);
- for(const rg of[1,2]){buildRegion(rg,instanced);VIA.make(rg,REGG[rg],rg===1?via1:via2)}
+ INSTF=instanced;
 }
 const REGG=[];
+// v55: terreno, cidade, monstros e modelos de uma região só nascem na primeira visita (o jogo abre leve com qualquer número de regiões)
+let INSTF=null,REGVIA=[];const RGON=[1];
+function ensureReg(r){if(RGON[r])return false;RGON[r]=1;buildRegion(r,INSTF);VIA.make(r,REGG[r],REGVIA[r]);spawnRegion(r);glbLoadReg(r);try{perfWarm()}catch(e){console.error(e)}return true}
+function travel(n,sub,fn){const el=document.createElement('div');el.id='viagem';el.style.cssText='position:fixed;inset:0;z-index:98;display:grid;place-content:center;text-align:center;background:radial-gradient(circle at 50% 45%,#17131a,#040306 75%);color:#e8dcc0;font:16px/1.5 Cinzel,serif';el.innerHTML='<div style="font-size:14px;color:#a89a7a">Viajando para</div><div style="font-size:clamp(28px,5vw,46px);color:#f0c35a"></div><div style="font-size:14px;color:#a89a7a"></div>';el.children[1].textContent=n;el.children[2].textContent=sub;document.body.appendChild(el);
+ setTimeout(()=>{try{fn()}catch(e){console.error('viagem',e)}setTimeout(()=>{el.style.transition='opacity .5s';el.style.opacity=0;setTimeout(()=>el.remove(),520)},120)},60)}
 function terrH(rg,lx,lz){const d=walkD(rg,lx,lz);if(d<=-1)return 0;const k=Math.min(1,(d+1)/9),n=fbm(lx*.05+rg*30,lz*.05);return k*k*(6+n*8)+(d>9?(fbm(lx*.08,lz*.08)-.5)*5*Math.min(1,(d-9)/6):0)}
 function buildRegion(rg,instanced){const R=REG[rg],O=R.o,grp=new THREE.Group();grp.visible=false;REGG[rg]=grp;scene.add(grp);const dummy=new THREE.Object3D();
  const S=RH*2,N=RH,geo=new THREE.PlaneGeometry(S,S,N,N);geo.rotateX(-Math.PI/2);const p=geo.attributes.position,col=new Float32Array(p.count*3);
@@ -2882,9 +2887,12 @@ function glbSwap(m){const T=monT(m),old=m.g;if(!old||m.kit==='glb')return;const 
  if(old.parent)old.parent.add(K.g);else scene.add(K.g);if(typeof outlined!=='undefined'&&outlined===old)setOutline(null);if(old.parent)old.parent.remove(old);
  Object.assign(m,{g:K.g,mats:K.mats,A:K.A,head:K.head,kit:'glb',hb:null});ashMark(m.g);m.baseE=m.boss?(m.enr?0x2a0400:(T.gemi||0)):(T.gemi||0);for(const mt of m.mats)if(mt.emissive&&!mt.emissiveMap)mt.emissive.setHex(m.baseE);
  if(m.dead){K.A.play('Death_A',true);K.A.mixer.update(5)}else K.A.play('Idle')}
-function glbLoadAll(){const ld=new THREE.GLTFLoader(),zone=k=>{let z=99;for(const t in GLBT)if(GLBT[t][0]===k&&TYPES[t])z=Math.min(z,TYPES[t].z);for(const b in BGLB)if(BGLB[b][0]===k)z=Math.min(z,+b);return z};
- const rz=regionAt(P.pos.x,P.pos.z)||0,order=Object.keys(GLBM).sort((a,b)=>{const ra=Math.floor((zone(a)-1)/4)===rz?0:1,rb=Math.floor((zone(b)-1)/4)===rz?0:1;return ra-rb||zone(a)-zone(b)});
- let left=2;const next=()=>{const k=order.shift();if(!k){if(--left===0)setTimeout(perfWarm,300);return}ld.load('blob/'+GLBM[k].u,g=>{try{glbPrep(k,g);for(const m of mons)if(monT(m).glb===k)glbSwap(m)}catch(e){console.error('glb',k,e)}next()},undefined,e=>{console.error('glb load',k,e);next()})};next();next()}
+let MONSP=null,spawnRegion=null;
+const glbQ=[],glbHad={};let glbOn=0;
+const glbOf=r=>{const z=new Set();for(const t in GLBT)if(TYPES[t]&&ZONES[TYPES[t].z]&&(ZONES[TYPES[t].z].rg||0)===r)z.add(GLBT[t][0]);for(const b in BGLB)if(ZONES[b]&&(ZONES[b].rg||0)===r)z.add(BGLB[b][0]);return[...z]};
+function glbLoadReg(r){const L=glbOf(r).filter(k=>GLBM[k]&&!glbHad[k]);for(const k of L)glbHad[k]=1;glbQ.unshift(...L);const ld=new THREE.GLTFLoader();
+ const next=()=>{const k=glbQ.shift();if(!k){if(--glbOn===0)setTimeout(perfWarm,300);return}ld.load('blob/'+GLBM[k].u,g=>{try{glbPrep(k,g);for(const m of mons)if(monT(m).glb===k)glbSwap(m)}catch(e){console.error('glb',k,e)}next()},undefined,e=>{console.error('glb load',k,e);next()})};while(glbOn<2&&glbQ.length){glbOn++;next()}}
+function glbLoadAll(){RGON.forEach((v,r)=>{if(v)glbLoadReg(r)})}
 for(const t in GLBT){const T=TYPES[t];if(!T)continue;const[k,n,tint,emi,gsc]=GLBT[t];T.glb=k;if(n)T.n=n;if(tint!=null)T.gtint=tint;T.fsz=1;T.sc=gsc||1}
 // chefes: modelo próprio, bem maior que o herói (bh = altura final em metros)
 const BGLB={1:['night1',0xd8d0c0,0x020100,7],2:['mino',0x9aa0b0,0x06081a,7.5],3:['infernal',null,0x180400,8],4:['hdemon',0xa090c8,0x0c0420,8.5],5:['ashq',0xb0c0a0,0x020a02,6.5],6:['titan2',0x9a8a70,0x060400,8],7:['dragonide',0x80b0c0,0x02121a,7.5],8:['kraken',0x90c0b0,0x00201a,7],9:['titan2',0xa8b8d0,0x020610,8.5],10:['night3',0xc0d8f0,0x040c20,8],11:['hdemon',0xe0d8c8,0x100a04,9],12:['prowler',0xb0c0d8,0x040a18,8]};
@@ -3760,7 +3768,7 @@ function tpDests(){const out=[];REG.forEach((R,rg)=>{const[cx,cz]=cityPos(rg);ou
  {const D=DRGS[rg];if(D.pos){const dx=cx-D.pos.x,dz=cz-D.pos.z,L=Math.hypot(dx,dz)||1;out.push({n:'Covil do Dragão: '+D.n,rg,rb:R.rb,lv:1,cost:0,x:D.pos.x+dx/L*6,z2:D.pos.z+dz/L*6,c:'#ff6a4a',drg:D})}}});return out}
 function renderTp(){const el=$('tp');const fight=P.combat>0;el.innerHTML=`<h2>Teleporte</h2><p class="dim">${fight?'Saia de combate para se teleportar.':'Escolha o destino. Leva você direto para a entrada da área.'}</p><p class="dim">Sua forja média: +${gearLv().toFixed(1)}. Abaixo da forja recomendada você causa menos dano e sofre mais.</p>`+
  tpDests().map((d,i)=>{const lock=P.rb<d.rb,ok=!fight&&!lock&&(!d.drg||drgOpen(d.rg))&&P.lvl+P.rb*100>=d.lv&&P.gold>=d.cost;const head=d.city?`<h3 class="tph">${REG[d.rg].n}${lock?` <small>· precisa de ${d.rb} renascimento${d.rb>1?'s':''}</small>`:''}</h3>`:'';return head+`<button class="d" data-tp="${i}" ${ok?'':'disabled'}><span style="${d.c?`color:${d.c}`:''}">${d.city?'🏰 ':d.drg?'🐉 ':''}${d.n}</span><small>${d.city?'cidade · zona segura':d.drg?(!drgOpen(d.rg)?`trancado: missões completas em ${drgProg(d.rg)} de 4 zonas`:drgLeft(d.rg)?`morto, volta em ${drgClock(drgLeft(d.rg))}`:'o dragão está no covil'):d.rbr?`para ${d.rbr}+ renascimentos`:`nível ${d.lv}+`}${d.z?` · ${pwrTxt(d.z,1)}`:''} · ${d.cost?d.cost+' ouro':'grátis'}</small></button>`}).join('')+`<div class="row"><button id="tpx">Fechar</button></div>`}
-function teleport(i){const d=tpDests()[i];if(!d||P.combat>0||P.gold<d.cost||P.rb<(d.rb||0)||(d.drg&&!drgOpen(d.rg)))return;P.gold-=d.cost;const a=Math.atan2(P.pos.z,P.pos.x)||Math.PI/2;
+function teleport(i){const d=tpDests()[i];if(!d||P.combat>0||P.gold<d.cost||P.rb<(d.rb||0)||(d.drg&&!drgOpen(d.rg)))return;if(!RGON[d.rg]){$('tp').style.display='none';travel(REG[d.rg].n,d.n,()=>{ensureReg(d.rg);teleport(i)});return}P.gold-=d.cost;const a=Math.atan2(P.pos.z,P.pos.x)||Math.PI/2;
 burst(P.pos.x,1,P.pos.z,60,4,.6,.8,1,.8,1,-1,7);if(d.r){P.pos.set(Math.cos(a)*d.r,0,Math.sin(a)*d.r)}else P.pos.set(d.x,0,d.z2!=null?d.z2:d.z);P.dest=null;P.mon=null;P.drop=null;P.npc=false;
  for(let k=0;k<120;k++){const b=Math.random()*6.28,rr=rnd(.2,1.6);emit(P.pos.x+Math.cos(b)*rr,rnd(0,2.5),P.pos.z+Math.sin(b)*rr,0,rnd(2,6),0,.6,.85,1,rnd(.4,.8),1,-1,7,0)}decal(P.pos.x,P.pos.z,7,5,1,0x6ab0ff,3);
  log(`Teleportado: ${d.n}`,'#8fd0ff');$('tp').style.display='none';uiDirty=true}
@@ -5652,7 +5660,7 @@ function frame0(now){const raw=(now-last)/1000;last=now;const dt=Math.min(.05,ra
   else if(Math.random()<(curReg===1?.7:.35))emit(P.pos.x+rnd(-16,16),rnd(.4,3),P.pos.z+rnd(-16,16),rnd(-.3,.3),rnd(-.1,.3),rnd(-.3,.3),.55,1,.45,.28,rnd(2,4),0,0)}
  fireL.intensity=2.6+Math.sin(now*.013)*.35+Math.sin(now*.031)*.2;
  if(flashL.intensity>0){if(!waves.length&&!(flashAt>0))flashL.position.set(P.pos.x,1.6,P.pos.z);flashL.intensity=Math.max(0,flashL.intensity-dt*16)}
- stepEProj(dt);stepWaves(dt);stepBolts(dt);stepNpc(dt);try{VD.step(dt,now)}catch(e){console.error("vida",e)}stepHid(dt,now);try{stepDrg(dt,now)}catch(e){console.error('drg',e);showErr(e)}stepHover();stepQuestHud();stepCeleb(dt);{const rr=regionAt(P.pos.x,P.pos.z);if(rr!==curReg)applyRegion(rr)}stepZone();stepFxObjs(dt);stepParticles(dt);stepDecals(dt);stepBlood(dt);
+ stepEProj(dt);stepWaves(dt);stepBolts(dt);stepNpc(dt);try{VD.step(dt,now)}catch(e){console.error("vida",e)}stepHid(dt,now);try{stepDrg(dt,now)}catch(e){console.error('drg',e);showErr(e)}stepHover();stepQuestHud();stepCeleb(dt);{const rr=regionAt(P.pos.x,P.pos.z);if(rr!==curReg){ensureReg(rr);applyRegion(rr)}}stepZone();stepFxObjs(dt);stepParticles(dt);stepDecals(dt);stepBlood(dt);
  if(hurtFx>0){hurtFx=Math.max(0,hurtFx-dt*1.8);$('hurt').style.opacity=hurtFx.toFixed(3)}else if($('hurt').style.opacity!=='0')$('hurt').style.opacity='0';
  for(const d of dn){if(d.t<=0)continue;d.t-=dt;d.y+=dt*1.6;const[sx,sy]=toScreen(d.x,d.y,d.z);d.el.style.transform=`translate(${sx|0}px,${sy|0}px) translate(-50%,-50%)`;d.el.style.opacity=Math.min(1,d.t*3);if(d.t<=0)d.el.style.display='none'}
  bosCam(dt);{const k=BCAM.k*BCAM.k*(3-2*BCAM.k),z=zoom*(1+.35*k),fx=P.pos.x+BCAM.x*k,fz=P.pos.z+BCAM.z*k;cam.position.set(fx+camDir.x*z,camDir.y*z,fz+camDir.z*z);cam.lookAt(fx,1+2.2*k,fz)}cullChunks();if(shakeT>0){shakeT-=dt;const q=shakeA*shakeT/shakeD;cam.position.x+=rnd(-q,q);cam.position.y+=rnd(-q,q)*.6;cam.position.z+=rnd(-q,q)}sky.position.copy(cam.position);cutU.uPl.value.set(P.pos.x,1.2,P.pos.z);cutU.uCa.value.copy(cam.position);
@@ -5663,17 +5671,19 @@ function frame0(now){const raw=(now-last)/1000;last=now;const dt=Math.min(.05,ra
 
 resize();setRes(1);setShadow(2);setBloom(true);
 loadAll().then(()=>{
- rigGenerated();setupWorld();setupHero();setupNpc();setTimeout(()=>{try{glbLoadAll()}catch(e){console.error(e)}},300);if(location.search.includes('dbg'))window.__dbg={VIA,LVK,bossHome,optMax,evRoll,optTxt,dl,xpNeed,BFAR,loadSave,SOLO,IMP,impacto,ashOn,ashOff,VCITY,VKIT,VD,openNpc,HISTC,NPCS,WX,WSH,wProtos:()=>weaponProtos,drgWeapon,rollZ,rollDrops,bossWp,drgProc,GEM,RZ,BAL,poder,forge,forgeReq,fChance,usePot,hurtPlayer,hitMon,newBounty,mZone,bountyPlan,bolts:()=>crescG,fsl:()=>fullSetLv(),hbn:()=>heroBones,mZone,bountyPlan,newBounty,ZK,GLS,glbSwap,SKICON,spawnMon,hero:()=>hero,TYPES,BOSSES,DRGS,SEC,DC,DRGA,drgIn,DRGP,DRGSET0,drgEnter,drgExit,drgDo,drgOpen,drgSt,drgPiece,drgPet,drgBurn,drgDrops,drgPetHurt,drgZones,stats,itemVal,itemName,mkItem,emptyIt,exN_,SETS,WEAP,WING,wingFor,EQK,renderInv,renderWf,craftWing,renderTp,teleport,tpDests,toggleMap,drawMap,frame0,save,loadSave,mpEqParse,mpEqKey,hitMon,cam,R,scene,setB,cls,HID,HC,hidEnter,hidSpawnChest,hidSt,hidOpenChest,hidToggleDiary,trees,freeSpot,addDrop,qCur,claimQuest,recZone,rollGod,rollLegZ,sellOne,hy:()=>leapY,hr:()=>hero.rotation.y,cast,P,mons,killMon,drops,applyEquip,basePart,GL,toScreen,anim:()=>heroA.name,cur:()=>curNow,npc:()=>npc,setZoom:z=>zoom=z};applyEquip();
- {const SP={1:[['minion',9],['ghoul',5],['archer',5],['acolyte',5]],2:[['warrior',8],['specter',4],['raider',6],['shaman',4]],3:[['brute',5],['revenant',6],['headsman',4],['shade',5]],4:[['fiend',6],['lich',4],['reaver',4],['colossus',3],['swarm',7]],...SPN};
-  for(const z in SP){const Z=ZONES[z];const list=[];for(const[t,n]of SP[z])for(let i=0,N=Math.round(n*(z<5?1.6:1.45));i<N;i++)list.push(t);
+ rigGenerated();setupWorld();setupHero();setupNpc();setTimeout(()=>{try{glbLoadAll()}catch(e){console.error(e)}},300);if(location.search.includes('dbg'))window.__dbg={ensureReg,RGON,glbQ,VIA,LVK,bossHome,optMax,evRoll,optTxt,dl,xpNeed,BFAR,loadSave,SOLO,IMP,impacto,ashOn,ashOff,VCITY,VKIT,VD,openNpc,HISTC,NPCS,WX,WSH,wProtos:()=>weaponProtos,drgWeapon,rollZ,rollDrops,bossWp,drgProc,GEM,RZ,BAL,poder,forge,forgeReq,fChance,usePot,hurtPlayer,hitMon,newBounty,mZone,bountyPlan,bolts:()=>crescG,fsl:()=>fullSetLv(),hbn:()=>heroBones,mZone,bountyPlan,newBounty,ZK,GLS,glbSwap,SKICON,spawnMon,hero:()=>hero,TYPES,BOSSES,DRGS,SEC,DC,DRGA,drgIn,DRGP,DRGSET0,drgEnter,drgExit,drgDo,drgOpen,drgSt,drgPiece,drgPet,drgBurn,drgDrops,drgPetHurt,drgZones,stats,itemVal,itemName,mkItem,emptyIt,exN_,SETS,WEAP,WING,wingFor,EQK,renderInv,renderWf,craftWing,renderTp,teleport,tpDests,toggleMap,drawMap,frame0,save,loadSave,mpEqParse,mpEqKey,hitMon,cam,R,scene,setB,cls,HID,HC,hidEnter,hidSpawnChest,hidSt,hidOpenChest,hidToggleDiary,trees,freeSpot,addDrop,qCur,claimQuest,recZone,rollGod,rollLegZ,sellOne,hy:()=>leapY,hr:()=>hero.rotation.y,cast,P,mons,killMon,drops,applyEquip,basePart,GL,toScreen,anim:()=>heroA.name,cur:()=>curNow,npc:()=>npc,setZoom:z=>zoom=z};applyEquip();
+ MONSP={1:[['minion',9],['ghoul',5],['archer',5],['acolyte',5]],2:[['warrior',8],['specter',4],['raider',6],['shaman',4]],3:[['brute',5],['revenant',6],['headsman',4],['shade',5]],4:[['fiend',6],['lich',4],['reaver',4],['colossus',3],['swarm',7]],...SPN};spawnRegion=RG=>{
+  for(const z in MONSP){const Z=ZONES[z];if((Z.rg||0)!==RG)continue;const list=[];for(const[t,n]of MONSP[z])for(let i=0,N=Math.round(n*(z<5?1.6:1.45));i<N;i++)list.push(t);
    const groups=[];while(list.length){const g=[];const lead=list.splice(Math.floor(Math.random()*list.length),1)[0];g.push(lead);const sz=3+Math.floor(Math.random()*3);
     for(let k=1;k<sz&&list.length;k++){let j=list.findIndex(t=>t===lead);if(j<0||Math.random()<.4)j=Math.floor(Math.random()*list.length);g.push(list.splice(j,1)[0])}groups.push(g)}
    const a0=Math.random()*6.28;groups.forEach((g,gi)=>{let cx,cz,tries=0;if(+z>=5){[cx,cz]=randInZone(+z,5)}else do{const a=a0+gi/groups.length*6.28+rnd(-.25,.25),r=rnd(Z.r[0]+3,Z.r[1]-3);cx=Math.cos(a)*r;cz=Math.sin(a)*r;tries++}while(pathD(cx,cz)<4&&tries<10);
-    for(const t of g){const a=Math.random()*6.28,r=rnd(.5,3.5);spawnMon(t,cx+Math.cos(a)*r,cz+Math.sin(a)*r)}})}}
- for(const z of Object.keys(BOSSES).map(Number)){const m={type:'warrior',boss:true,bz:z,bdef:BOSSES[z],home:new THREE.Vector3(),pos:new THREE.Vector3()};buildMon(m);resetMon(m,true);mons.push(m);bosses.push(m)}
+    for(const t of g){const a=Math.random()*6.28,r=rnd(.5,3.5);spawnMon(t,cx+Math.cos(a)*r,cz+Math.sin(a)*r)}})}
+ for(const z of Object.keys(BOSSES).map(Number)){if((ZONES[z].rg||0)!==RG)continue;const m={type:'warrior',boss:true,bz:z,bdef:BOSSES[z],home:new THREE.Vector3(),pos:new THREE.Vector3()};buildMon(m);resetMon(m,true);mons.push(m);bosses.push(m)}};
+ spawnRegion(0);
  try{hidSetup()}catch(e){console.error('hid',e)}
  try{drgSetup()}catch(e){console.error('drg',e)}
- if(P.reg&&REG[P.reg]&&P.rb>=REG[P.reg].rb){const[cx,cz]=cityPos(P.reg);P.pos.set(cx,0,cz+3)}
+ for(const n of NPCS)if(n.hid&&n.pos)VIA.L.push({x:n.pos.x,z:n.pos.z,r:4.5});
+ if(P.reg&&REG[P.reg]&&P.rb>=REG[P.reg].rb){const[cx,cz]=cityPos(P.reg);P.pos.set(cx,0,cz+3);ensureReg(P.reg)}
  R.compile(scene,cam);
  $('loadt').textContent='Medindo a taxa da tela…';measureHz(90,v=>{hz=v;showHz();$('loadt').textContent='Pronto.';loaded=true;syncPlay();last=performance.now();R.setAnimationLoop(frame)});
 }).catch(err=>{$('loadt').textContent='Não consegui carregar os modelos 3D. Recarregue a página.';console.error(err)});
@@ -5703,3 +5713,4 @@ $('imps').onclick=()=>{const b=$('savebox');if(b.style.display!=='block'||b.valu
 </html>
 <!--v54-->
 <!--v54b-->
+<!--v55-->
