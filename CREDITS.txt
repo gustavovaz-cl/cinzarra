@@ -1,16 +1,11 @@
 Cinzarra (protótipo) - créditos de assets
-
 Modelos 3D: KayKit Adventurers, KayKit Skeletons, KayKit Dungeon e KayKit Forest Nature Pack,
 de Kay Lousberg (www.kaylousberg.com). Licença: Creative Commons Zero (CC0).
-
 Texturas de partículas: Kenney Particle Pack, de Kenney (www.kenney.nl). Licença: CC0.
-
 Biblioteca: three.js r128 (licença MIT).
-
 Modelos do herói, do esqueleto e do cavaleiro morto-vivo (v6): originais do Cinzarra.
  Imagens de conceito geradas com FLUX.1-schnell (Black Forest Labs, Apache 2.0) e malhas 3D com TRELLIS (Microsoft, MIT),
  encaixadas no esqueleto e animações KayKit (CC0) por lib/autorig.js.
-
 - Corpo base do herói: Quaternius "Universal Base Characters" (CC0 1.0), https://quaternius.com
 - Animação do Ferreiro de Asas: Quaternius "Universal Animation Library" (CC0 1.0), Idle_Loop, https://quaternius.com
 Poly Haven (polyhaven.com), CC0: namaqualand_boulder_02, rock_moss_set_01, tree_stump_01, dead_tree_trunk_02, shrub_02, shrub_04, fern_02, grass_medium_01, fir_tree_01 (textura de casca).
@@ -70,3 +65,4 @@ lenhador, colhedor e maechapeu (Lenhador Tomado, O Colhedor e Mãe-Chapéu): cor
 afogado, filho, enxertado e colonia (Afogado de Seiva, Filho da Colônia, O Enxertado e A Colônia): corpo base Quaternius (CC0), seiva, placas, raízes, osso e fios feitos para o Cinzarra. Os demais bichos, sets, armas e o cenário das Raízes Fundas e do Coração do Micélio são feitos por código.
 ferreiro, carregador, folemestre e prensa (Ferreiro Fundido, Carregador, O Fole-Mestre e A Prensa): corpo base Quaternius (CC0), couro, ferro, foles, prensa e armas feitos para o Cinzarra. Os demais bichos, sets, armas, a cidade Bigorna Velha e o cenário da Fornalha de Obrazan são feitos por código.
 escoriado, sentinela, fundido e relojoeiro (Escoriado, Sentinela de Bronze, O Fundido e Relojoeiro-Mor): corpo base Quaternius (CC0), escória, bronze, mostrador, roupas e armas feitos para o Cinzarra. Os demais bichos, sets, armas e o cenário do Poço de Escória e da Câmara do Pulso são feitos por código.
+Brazuun, O Acendedor e A Corda (v65): corpos, covis, sets e armas feitos por código para o Cinzarra, sem modelo de fora.
