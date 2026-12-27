@@ -60,3 +60,7 @@ Sketchfab, sptera: "Male Pteranodon - Natural Locomotion Rig" por Animal Animato
 Sketchfab, mogre: "Mountain Orge" por Sam.Hendy (CC Attribution, reduzido, com peças novas ou recolorido) https://sketchfab.com/3d-models/f18e6fb4a07b445095b5fcb5bec7fa7a
 Sketchfab, sklord (Rei Ossudo): "Skeleton Lord" por bumstrum (CC Attribution, recolorido) https://sketchfab.com/3d-models/a3f7b44275cf4c489ad62c535268ac16
 mineiro e mareth: corpo base Quaternius (CC0), roupas, sal, âncora e rostos feitos para o Cinzarra
+Sketchfab, caosal (Cão de Pedra-Sal): "Grimhound Rig" por SuperKapoo913 (CC Attribution, repintado, com cristais e sem o pelo original) https://sketchfab.com/3d-models/417f6ff2d90043a7ab061d560801be93
+Sketchfab, cisterna (Guardião da Cisterna): "Armored Guard Knight Rig" por SuperKapoo913 (CC Attribution, repintado, com tampa e peças novas) https://sketchfab.com/3d-models/b7bba7eddb13470b88eb8b24531cb6b3
+Sketchfab, coral (Coral Andante): "Rogoto - Balanced Alien" por simone_tiraferri (CC Attribution, repintado, com galhos novos) https://sketchfab.com/3d-models/7fbdf7ba4dd8473f8136913dc765d2bb
+noiva, bebedor, miragem, escultora, sedento e estatuas: corpo base Quaternius (CC0), roupas, pedra, braços e peças feitos para o Cinzarra
