@@ -15,7 +15,6 @@ Modelos do herói, do esqueleto e do cavaleiro morto-vivo (v6): originais do Cin
 - Animação do Ferreiro de Asas: Quaternius "Universal Animation Library" (CC0 1.0), Idle_Loop, https://quaternius.com
 Poly Haven (polyhaven.com), CC0: namaqualand_boulder_02, rock_moss_set_01, tree_stump_01, dead_tree_trunk_02, shrub_02, shrub_04, fern_02, grass_medium_01, fir_tree_01 (textura de casca).
 Sketchfab, hound: "Hell Hound" por Mehrus (CC Attribution) https://sketchfab.com/3d-models/23cc6fa23e6b41f49f3467986ca1e61e
-Sketchfab, boar: "fantasy boar animation" por Blam577895 (CC Attribution) https://sketchfab.com/3d-models/a9dd958971ea462fbaab621410c30748
 Sketchfab, spider: "Animated Spider" por shadocks (CC Attribution) https://sketchfab.com/3d-models/af87017501fc44e39a33c220f2435100
 Sketchfab, queen: "Fireborne Blight Queen" por HighPolyDensity (CC Attribution) https://sketchfab.com/3d-models/0f65f0ee9ae9425bb6154c4a95a9c62a
 Sketchfab, creep: "Creep Horror Creature" por 273736161717272 (CC Attribution) https://sketchfab.com/3d-models/854ef1c884d14838baed2667045d83ba
@@ -29,9 +28,6 @@ Sketchfab, prowler: "Prowler Dragon Variant Rig" por SuperKapoo913 (CC Attributi
 Sketchfab, hdemon: "HellDemon Reborn" por danielcr677 (CC Attribution) https://sketchfab.com/3d-models/helldemon-reborn-43e163c12f304a35b1f85476ca2549f6
 Sketchfab, mino: "Minotaur Berserker - Free Game-Ready Character" por Tim0 (CC Attribution) https://sketchfab.com/3d-models/minotaur-berserker-free-game-ready-character-42da47ae59574ed5a6b86b49734294cc
 Sketchfab, ashq: "Ashen Blight Queen" por HighPolyDensity (CC Attribution) https://sketchfab.com/3d-models/ashen-blight-queen-de91082047e64661992cfe386aef75af
-Sketchfab, monster: "Monster animation" por Blam577895 (CC Attribution) https://sketchfab.com/3d-models/monster-animation-e7059578b4e44e2795b71f13699969e9
-Sketchfab, night1: "Nightmare Creature 1#" por Rodolfoisreal1423 (CC Attribution) https://sketchfab.com/3d-models/nightmare-creature-1-9fb509d207d744babeb5d87a486f7de1
-Sketchfab, night3: "Nightmare Creature 3#" por Rodolfoisreal1423 (CC Attribution) https://sketchfab.com/3d-models/nightmare-creature-3-4b676ea02aba4690801188881d67c034
 Sketchfab, infernal: "Infernal Revenant" por DemonDogsRevenge666 (CC Attribution) https://sketchfab.com/3d-models/infernal-revenant-a781a2803d8e4da9af2a1a1c95077399
 Sketchfab, zdragon: "European Dragon" por ReginaCachoa (CC Attribution, recolorido) https://sketchfab.com/3d-models/82f393a2e6c048ad80c171ce3b3a7b87
 Sketchfab, zdrake: "Animated Dragon Three Motion Loops" por LasquetiSpice (CC Attribution, recolorido) https://sketchfab.com/3d-models/eca98cf6cd084c1596cecf716e110c29
@@ -52,3 +48,15 @@ Sketchfab, admiral: "Free Game Character - Ancient" por Kaan Tezcan (CC Attribut
 Sketchfab, pred: "Four Legged Predator" por Timsblends (CC Attribution, reduzido) https://sketchfab.com/3d-models/four-legged-predator-7f68f9daa698433299092bfecaae4e9e
 Sketchfab, deer: "The Human Deer" por ceeleste (CC Attribution, reduzido) https://sketchfab.com/3d-models/7644694337404bb18eb68e6b637740a1
 Sketchfab, jtroll: "Free Game Character - Armored Troll - With Sword" por Kaan Tezcan (CC Attribution, reduzido) https://sketchfab.com/3d-models/free-game-character-armored-troll-with-sword-3e9894629a0146cbb866e2c3179d9ec8
+Sketchfab, biche: "Bichejoanim Low" por ARTuan (CC Attribution, reduzido, com peças novas ou recolorido) https://sketchfab.com/3d-models/fa5cbd9a2c6641688df795a35e4b4af1
+Sketchfab, orcaxe: "3D Orc Character (Test Assignment)" por Goee (CC Attribution, reduzido, com peças novas ou recolorido) https://sketchfab.com/3d-models/649593dd816a44358f6e86470e6944ee
+Sketchfab, being: "The Being of Forgotten Caverns" por dgregg (CC Attribution, reduzido, com peças novas ou recolorido) https://sketchfab.com/3d-models/27b62d17c2b24296aa5a6d9550622876
+Sketchfab, wraith: "Wraith" por Mehrus (CC Attribution, reduzido, com peças novas ou recolorido) https://sketchfab.com/3d-models/37fb72ef0c0642f68c968589fbda60d4
+Sketchfab, horror: "Horror Creature" por wimii (CC Attribution, reduzido, com peças novas ou recolorido) https://sketchfab.com/3d-models/e5d61587c8034e29a6e5cc10e6d1f8c4
+Sketchfab, snauf: "Zombie (Rigged & Animated)" por aidenstudios (CC Attribution, reduzido, com peças novas ou recolorido) https://sketchfab.com/3d-models/131688807ad444609ed9b2ed572dc4aa
+Sketchfab, slan: "Whispering Wizard (Animated)" por aidenstudios (CC Attribution, reduzido, com peças novas ou recolorido) https://sketchfab.com/3d-models/b14d316dd0554230af8fe930f2a8fc8c
+Sketchfab, sworm: "Worm Monster" por CR1STALLL (CC Attribution, reduzido, com peças novas ou recolorido) https://sketchfab.com/3d-models/5563066315694125b741901681d387c5
+Sketchfab, sptera: "Male Pteranodon - Natural Locomotion Rig" por Animal Animator (CC Attribution, reduzido, com peças novas ou recolorido) https://sketchfab.com/3d-models/cfc9ae11a807447dbcaece3753ded59f
+Sketchfab, mogre: "Mountain Orge" por Sam.Hendy (CC Attribution, reduzido, com peças novas ou recolorido) https://sketchfab.com/3d-models/f18e6fb4a07b445095b5fcb5bec7fa7a
+Sketchfab, sklord (Rei Ossudo): "Skeleton Lord" por bumstrum (CC Attribution, recolorido) https://sketchfab.com/3d-models/a3f7b44275cf4c489ad62c535268ac16
+mineiro e mareth: corpo base Quaternius (CC0), roupas, sal, âncora e rostos feitos para o Cinzarra
