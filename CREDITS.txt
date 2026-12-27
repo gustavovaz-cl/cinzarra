@@ -66,3 +66,5 @@ afogado, filho, enxertado e colonia (Afogado de Seiva, Filho da Colônia, O Enxe
 ferreiro, carregador, folemestre e prensa (Ferreiro Fundido, Carregador, O Fole-Mestre e A Prensa): corpo base Quaternius (CC0), couro, ferro, foles, prensa e armas feitos para o Cinzarra. Os demais bichos, sets, armas, a cidade Bigorna Velha e o cenário da Fornalha de Obrazan são feitos por código.
 escoriado, sentinela, fundido e relojoeiro (Escoriado, Sentinela de Bronze, O Fundido e Relojoeiro-Mor): corpo base Quaternius (CC0), escória, bronze, mostrador, roupas e armas feitos para o Cinzarra. Os demais bichos, sets, armas e o cenário do Poço de Escória e da Câmara do Pulso são feitos por código.
 Brazuun, O Acendedor e A Corda (v65): corpos, covis, sets e armas feitos por código para o Cinzarra, sem modelo de fora.
+
+remador, balseiro e viuva (Remador do Ar, O Balseiro e Viúva dos Ventos): corpo base Quaternius (CC0), roupas, penas, asas de pano, âncora e armas feitos para o Cinzarra. Os demais bichos, sets, armas, a cidade Ancoradouro e o cenário das Alturas de Aerivane são feitos por código.
