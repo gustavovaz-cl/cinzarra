@@ -18,25 +18,17 @@ Sketchfab, hound: "Hell Hound" por Mehrus (CC Attribution) https://sketchfab.com
 Sketchfab, boar: "fantasy boar animation" por Blam577895 (CC Attribution) https://sketchfab.com/3d-models/a9dd958971ea462fbaab621410c30748
 Sketchfab, spider: "Animated Spider" por shadocks (CC Attribution) https://sketchfab.com/3d-models/af87017501fc44e39a33c220f2435100
 Sketchfab, queen: "Fireborne Blight Queen" por HighPolyDensity (CC Attribution) https://sketchfab.com/3d-models/0f65f0ee9ae9425bb6154c4a95a9c62a
-Sketchfab, scorp: "giant scorpion animation" por Blam577895 (CC Attribution) https://sketchfab.com/3d-models/651c17e0a3784c0386790e5b7c565f1a
 Sketchfab, creep: "Creep Horror Creature" por 273736161717272 (CC Attribution) https://sketchfab.com/3d-models/854ef1c884d14838baed2667045d83ba
 Sketchfab, troll: "Troll" por sjunior3d (CC Attribution) https://sketchfab.com/3d-models/bceb1cb47186457c8571a23e6aff1b8e
 Sketchfab, ogre: "Mountain Orge" por Sam.Hendy (CC Attribution) https://sketchfab.com/3d-models/f18e6fb4a07b445095b5fcb5bec7fa7a
 Sketchfab, were: "Stylized Nightmarish Werewolf" por Stylized.Builder (CC Attribution) https://sketchfab.com/3d-models/53e21af08b8c495cb67a9fbd95750071
 Sketchfab, bear: "Realistic Animated Bear 3D Model" por WildMesh_3D (CC Attribution) https://sketchfab.com/3d-models/bffc3c87d2d148ff8533e1cc8a11c9f1
-Sketchfab, golem: "golem animation" por Blam577895 (CC Attribution) https://sketchfab.com/3d-models/golem-animation-decdf5dad619408f9ff02dbf23a19a87
 Sketchfab, gobghoul: "Goblin Ghoul" por rodrigobento (CC Attribution) https://sketchfab.com/3d-models/goblin-ghoul-a6c6fffee3d34823b6d87a7054782577
 Sketchfab, hooded: "Terrifying Hooded Horror Woman" por Purple.Point (CC Attribution) https://sketchfab.com/3d-models/terrifying-hooded-horror-woman-f59d17be392f4494a5b85d927df48ffd
-Sketchfab, vamp: "vampire animation" por Blam577895 (CC Attribution) https://sketchfab.com/3d-models/vampire-animation-037d2b5396c647959c57085ed727a71e
-Sketchfab, viper: "VIPER ANIMATION" por Blam577895 (CC Attribution) https://sketchfab.com/3d-models/viper-animation-79d05e372e7d4656bdfe4978f6640dbf
-Sketchfab, kraken: "KRAKEN ANIMATION" por Blam577895 (CC Attribution) https://sketchfab.com/3d-models/kraken-animation-70c3a1a68dac4026a5bae00d4b6dbf6b
-Sketchfab, crawler: "CRAWLER" por Blam577895 (CC Attribution) https://sketchfab.com/3d-models/crawler-3262f44d7dc048a98c3b024a7ef09f5d
 Sketchfab, prowler: "Prowler Dragon Variant Rig" por SuperKapoo913 (CC Attribution) https://sketchfab.com/3d-models/prowler-dragon-variant-rig-7ee71aaf323d426bbbdf28d73d55bbd9
 Sketchfab, hdemon: "HellDemon Reborn" por danielcr677 (CC Attribution) https://sketchfab.com/3d-models/helldemon-reborn-43e163c12f304a35b1f85476ca2549f6
 Sketchfab, mino: "Minotaur Berserker - Free Game-Ready Character" por Tim0 (CC Attribution) https://sketchfab.com/3d-models/minotaur-berserker-free-game-ready-character-42da47ae59574ed5a6b86b49734294cc
 Sketchfab, ashq: "Ashen Blight Queen" por HighPolyDensity (CC Attribution) https://sketchfab.com/3d-models/ashen-blight-queen-de91082047e64661992cfe386aef75af
-Sketchfab, dragonide: "dragonide animation" por Blam577895 (CC Attribution) https://sketchfab.com/3d-models/dragonide-animation-9f62ad2a1dbc4808aa64d2e9dbdbad2e
-Sketchfab, titan2: "Titan animation" por Blam577895 (CC Attribution) https://sketchfab.com/3d-models/titan-animation-a3836c39eca74cb69c1ea764449d0d68
 Sketchfab, monster: "Monster animation" por Blam577895 (CC Attribution) https://sketchfab.com/3d-models/monster-animation-e7059578b4e44e2795b71f13699969e9
 Sketchfab, night1: "Nightmare Creature 1#" por Rodolfoisreal1423 (CC Attribution) https://sketchfab.com/3d-models/nightmare-creature-1-9fb509d207d744babeb5d87a486f7de1
 Sketchfab, night3: "Nightmare Creature 3#" por Rodolfoisreal1423 (CC Attribution) https://sketchfab.com/3d-models/nightmare-creature-3-4b676ea02aba4690801188881d67c034
@@ -49,3 +41,14 @@ Sketchfab, bos_abadessa: "Free Game Character - The Ancient Woman Titan" por kaa
 Sketchfab, bos_jarl: "Free Game Character - Ancient Titan Vol2" por kaanTezcan (CC Attribution, recolorido, com peças novas) https://sketchfab.com/3d-models/0e71dd1a27a2455b9adae83082905958
 Sketchfab, bos_raiz: "Living Flesh Blob" por Tim0 (CC Attribution, recolorido, com peças novas) https://sketchfab.com/3d-models/6357bbc094d54cf5ba150ef2951b3750
 Sketchfab, bos_wyrm: "Naga Dragon Serpent" por JoePrimal (CC Attribution, recolorido, com peças novas) https://sketchfab.com/3d-models/2fb96bd7a3c543eeabfb3868107ed4a4
+Sketchfab, gol_* (quatro versões repintadas, com peças novas): "Golem Rigged" por FourthGreen (CC Attribution, reduzido) https://sketchfab.com/3d-models/golem-rigged-d10636462a4643898cf9b139b322d271
+Sketchfab, scorp2: "Scorpion" por anthonyvanoo (CC Attribution, reduzido) https://sketchfab.com/3d-models/scorpion-4c0fd62d33ab4d2592ee0a1d985a480d
+Sketchfab, herald: "Free Character - Ancient 6" por Kaan Tezcan (CC Attribution, reduzido) https://sketchfab.com/3d-models/free-character-ancient-6-7f5b7962b5704e9d9292f50217dee31d
+Sketchfab, mamba: "Black Mamba - Rigged Snake, 6 Science Anims" por Animal Animator (CC Attribution, reduzido) https://sketchfab.com/3d-models/black-mamba-rigged-snake-6-science-anims-7427c67d7c954cb3a05c0830a8de8da6
+Sketchfab, ditch: "Ditch Dog" por HighPolyDensity (CC Attribution, reduzido) https://sketchfab.com/3d-models/ditch-dog-rigged-and-animated-d3507ae804604930b1b8534d2ac1c0da
+Sketchfab, stone: "Stonewisp - Mutant Stingray" por HighPolyDensity (CC Attribution, reduzido) https://sketchfab.com/3d-models/stonewisp-mutant-stingray-rigged-and-animated-ca27ab932b21407ba30376340f4c4444
+Sketchfab, snatch: "Snatcher - Mutant Hammerhead Shark Creature" por HighPolyDensity (CC Attribution, reduzido) https://sketchfab.com/3d-models/snatcher-mutant-hammerhead-shark-creature-f0f583dd19414e5e882f488e5c508cb0
+Sketchfab, admiral: "Free Game Character - Ancient" por Kaan Tezcan (CC Attribution, reduzido) https://sketchfab.com/3d-models/free-game-character-ancient-19e18c8e8d5941deb3f9dd0a2a349b56
+Sketchfab, pred: "Four Legged Predator" por Timsblends (CC Attribution, reduzido) https://sketchfab.com/3d-models/four-legged-predator-7f68f9daa698433299092bfecaae4e9e
+Sketchfab, deer: "The Human Deer" por ceeleste (CC Attribution, reduzido) https://sketchfab.com/3d-models/7644694337404bb18eb68e6b637740a1
+Sketchfab, jtroll: "Free Game Character - Armored Troll - With Sword" por Kaan Tezcan (CC Attribution, reduzido) https://sketchfab.com/3d-models/free-game-character-armored-troll-with-sword-3e9894629a0146cbb866e2c3179d9ec8
