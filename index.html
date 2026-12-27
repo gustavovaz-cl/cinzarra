@@ -759,14 +759,14 @@ const xpMult=m=>{const z=m.boss&&m.bdef?m.bdef.z:(TYPES[m.type]?TYPES[m.type].z:
  return f*rbRate(P.rb)*(weekend()?2:1)*VD.bon.xp()};
 // ---------- opções raras e bônus de conjunto ----------
 const WOPT={dmg:'+10% de dano',spd:'+8% de velocidade de ataque',crit:'+8% de chance de crítico',exc:'+8% de chance de dano excelente',ult:'+3% de chance de dano ultimate',life:'Recupera 6% da vida ao derrotar'},AOPT={hp:'+5% de vida máxima',def:'+8% de defesa',red:'-4% de dano recebido',gold:'+20% de ouro dos monstros',refl:'Reflete 6% do dano corpo a corpo'};
-// v54: cada opção tem valor próprio (it.ev, em %). OPB = valor fixo antigo (vale para itens antigos, sem ev); OPM = máximo na zona 12
+// v54: cada opção tem valor próprio (it.ev, em %). OPB = valor fixo antigo (vale para itens antigos, sem ev); OPM = máximo de cada opção, o mesmo em qualquer zona e raridade (pedido do Vaz: puro sorteio)
 const OPB={dmg:10,spd:8,crit:8,exc:8,ult:3,life:6,hp:5,def:8,red:4,gold:20,refl:6},OPM={dmg:15,spd:12,crit:12,exc:12,ult:5,life:9,hp:8,def:12,red:6,gold:30,refl:9};
-const optZ=it=>Math.max(1,Math.min(99,Math.floor(itemTier(it))-(it.god?1:0))),optMax=(k,z)=>Math.max(2,Math.round(OPM[k]*(z<=12?.34+.055*z:1+(z-12)*.02)));
-function evRoll(it){if(!it.ex||!it.ex.length)return it;const z=optZ(it),n=it.god?3:it.leg||it.an||it.rel?2:1,lo=it.god?.5:it.leg?.3:0;
- it.ev=it.ex.map(k=>{let u=0;for(let i=0;i<n;i++)u=Math.max(u,Math.pow(Math.random(),1.9));const M=optMax(k,z);return Math.max(1,Math.min(M,1+Math.floor((lo+(1-lo)*u)*M)))});return it}
+const optMax=k=>OPM[k];
+// u^1.9: valor alto é raro, mas pode sair em qualquer item
+function evRoll(it){if(it.ex&&it.ex.length)it.ev=it.ex.map(k=>Math.min(OPM[k],1+Math.floor(Math.pow(Math.random(),1.9)*OPM[k])));return it}
 const optV=(it,i)=>it.ev&&it.ev[i]!=null?it.ev[i]:OPB[it.ex[i]];
 const OPT={dmg:v=>`+${v}% de dano`,spd:v=>`+${v}% de velocidade de ataque`,crit:v=>`+${v}% de chance de crítico`,exc:v=>`+${v}% de chance de dano excelente`,ult:v=>`+${v}% de chance de dano ultimate`,life:v=>`Recupera ${v}% da vida ao derrotar`,hp:v=>`+${v}% de vida máxima`,def:v=>`+${v}% de defesa`,red:v=>`-${v}% de dano recebido`,gold:v=>`+${v}% de ouro dos monstros`,refl:v=>`Reflete ${v}% do dano corpo a corpo`};
-const optTxt=(it,i)=>{const k=it.ex[i],v=optV(it,i),M=it.ev?optMax(k,optZ(it)):0;return `<span style="color:${RZ.col(it)}">★ ${OPT[k](v)}</span>${M?v>=M?' <b style="color:#fff2b0">máximo</b>':` <span style="color:#8a8272">(até ${M}%)</span>`:''}`};
+const optTxt=(it,i)=>{const k=it.ex[i],v=optV(it,i),M=it.ev?optMax(k):0;return `<span style="color:${RZ.col(it)}">★ ${OPT[k](v)}</span>${M?v>=M?' <b style="color:#fff2b0">máximo</b>':` <span style="color:#8a8272">(até ${M}%)</span>`:''}`};
 const exN=k=>EQK.reduce((t,q)=>{const it=P.eq[q]||{};return t+((it.ex||[]).reduce((a,x,i)=>x===k?a+optV(it,i)/OPB[k]:a,0))+(k==='ult'&&ARMK.includes(q)&&!isE(it)&&SETS[it.t]&&SETS[it.t].hid?1:0)},0); // v31: peça do conjunto exclusivo sempre conta como dano ultimate
 const setB=()=>{const t=P.eq.a.t;return t>=0&&ARMK.every(k=>P.eq[k].t===t)?t:-1};
 const setBTxt=t=>{const r=SETRANK[t];return `+${5+r*4}% de defesa${r?`, +${(r*2.5).toFixed(r%2?1:0)}% de dano`:''}`};
@@ -5702,3 +5702,4 @@ $('imps').onclick=()=>{const b=$('savebox');if(b.style.display!=='block'||b.valu
 </body>
 </html>
 <!--v54-->
+<!--v54b-->
