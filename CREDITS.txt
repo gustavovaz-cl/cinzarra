@@ -71,3 +71,5 @@ remador, balseiro e viuva (Remador do Ar, O Balseiro e Viúva dos Ventos): corpo
 monge, abade, cavceu e caiu (Monge de Tempestade, Abade Trovão, Cavaleiro Sem Chão e O Que Caiu): corpo base Quaternius (CC0), hábitos, sinos, contas, armaduras, vidro e armas feitos para o Cinzarra. Os demais bichos, sets, armas e o cenário do Mosteiro do Trovão e do Olho da Tormenta são feitos por código.
 Caelthir, A Pipa, O Primeiro Voador, seus covis, conjuntos e armas (v68) são feitos por código para o Cinzarra.
 reflexo, gemeo, manequim e vidrac (Reflexo Solto, O Gêmeo, Manequim Sem Dono e O Vidraceiro): corpo base Quaternius (CC0), roupas, molduras, vidro e armas feitos para o Cinzarra. Os demais bichos, sets, armas, a cidade Bairro Cego e o cenário de Vitrágora (v69) são feitos por código.
+
+corista, soprano, vigia e avaliador (Corista Calada, A Soprano, Vigia Vendado e O Avaliador): corpo base Quaternius (CC0), roupas, máscaras, tubos, olhos e ferramentas feitos para o Cinzarra. Os demais bichos, sets, armas e o cenário da Ópera Muda e da Sala do Olho (v70) são feitos por código.
