@@ -75,3 +75,5 @@ reflexo, gemeo, manequim e vidrac (Reflexo Solto, O Gêmeo, Manequim Sem Dono e 
 corista, soprano, vigia e avaliador (Corista Calada, A Soprano, Vigia Vendado e O Avaliador): corpo base Quaternius (CC0), roupas, máscaras, tubos, olhos e ferramentas feitos para o Cinzarra. Os demais bichos, sets, armas e o cenário da Ópera Muda e da Sala do Olho (v70) são feitos por código.
 
 Vitrásis, O Retrato, Mil Pedaços, seus covis, os conjuntos, as armas e os efeitos (v71) são feitos por código para o Cinzarra.
+
+costurado, parcost, cirurgiao e irmas (Costurado, Par Costurado, O Cirurgião e Irmãs Fio e Agulha): corpo base Quaternius (CC0), couros, grampos, agulhas, braços de osso e saias feitos para o Cinzarra. Os demais bichos, sets, armas, a cidade Sutura e o cenário dos Vales de Hemath (v72) são feitos por código.
