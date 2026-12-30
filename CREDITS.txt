@@ -73,3 +73,5 @@ Caelthir, A Pipa, O Primeiro Voador, seus covis, conjuntos e armas (v68) são fe
 reflexo, gemeo, manequim e vidrac (Reflexo Solto, O Gêmeo, Manequim Sem Dono e O Vidraceiro): corpo base Quaternius (CC0), roupas, molduras, vidro e armas feitos para o Cinzarra. Os demais bichos, sets, armas, a cidade Bairro Cego e o cenário de Vitrágora (v69) são feitos por código.
 
 corista, soprano, vigia e avaliador (Corista Calada, A Soprano, Vigia Vendado e O Avaliador): corpo base Quaternius (CC0), roupas, máscaras, tubos, olhos e ferramentas feitos para o Cinzarra. Os demais bichos, sets, armas e o cenário da Ópera Muda e da Sala do Olho (v70) são feitos por código.
+
+Vitrásis, O Retrato, Mil Pedaços, seus covis, os conjuntos, as armas e os efeitos (v71) são feitos por código para o Cinzarra.
