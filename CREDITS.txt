@@ -69,3 +69,4 @@ Brazuun, O Acendedor e A Corda (v65): corpos, covis, sets e armas feitos por có
 
 remador, balseiro e viuva (Remador do Ar, O Balseiro e Viúva dos Ventos): corpo base Quaternius (CC0), roupas, penas, asas de pano, âncora e armas feitos para o Cinzarra. Os demais bichos, sets, armas, a cidade Ancoradouro e o cenário das Alturas de Aerivane são feitos por código.
 monge, abade, cavceu e caiu (Monge de Tempestade, Abade Trovão, Cavaleiro Sem Chão e O Que Caiu): corpo base Quaternius (CC0), hábitos, sinos, contas, armaduras, vidro e armas feitos para o Cinzarra. Os demais bichos, sets, armas e o cenário do Mosteiro do Trovão e do Olho da Tormenta são feitos por código.
+Caelthir, A Pipa, O Primeiro Voador, seus covis, conjuntos e armas (v68) são feitos por código para o Cinzarra.
