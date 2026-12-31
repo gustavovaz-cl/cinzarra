@@ -211,7 +211,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 #skills .sk.sel{box-shadow:0 0 0 1px #000,0 0 0 3px #f0d58c,0 0 0 4px #000,inset 0 0 10px rgba(0,0,0,.6)}
 #skills .sk.lock{filter:grayscale(1) brightness(.62)}
 #skills .sk kbd{border-color:#4a3c26;color:#e0d2ae;bottom:-20px}
-#cfg .vol{display:grid;grid-template-columns:62px 1fr 44px;gap:8px;align-items:center;margin:6px 0}#cfg .vol label{margin:0}#cfg .vol input{width:100%;accent-color:#c9a23f}#cfg .vol span{text-align:right;font-size:14px;font-variant-numeric:tabular-nums}#bsom.off{color:#ff9a8a;border-color:#7a3a30}
+#cfg .vol{display:grid;grid-template-columns:82px 1fr 38px 88px;gap:6px;align-items:center;margin:6px 0}#cfg .vol label{margin:0}#cfg .vol input{width:100%;accent-color:#c9a23f}#cfg .vol span{text-align:right;font-size:14px;font-variant-numeric:tabular-nums}#cfg .vol button{min-height:32px;padding:2px 4px;font-size:13px}#cfg .vol button.on{border-color:#ffe08a;color:#ffe08a}#cfg .vol.off input,#cfg .vol.off span{opacity:.4}#bsom.off{color:#ff9a8a;border-color:#7a3a30}
 </style>
 </head>
 <body>
@@ -242,10 +242,11 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <div id="st" class="panel"></div><div id="rb" class="panel"></div>
 <div id="cfg" class="panel">
   <h2>Ajustes</h2>
-  <label>Som (tecla N)</label>
+  <label>Todo o som (tecla N)</label>
   <div class="row" id="som"><button data-v="1">Ligado</button><button data-v="0">Mudo</button></div>
-  <div class="vol"><label for="vfx">Efeitos</label><input type="range" id="vfx" min="0" max="100" step="5"><span id="vfxn"></span></div>
-  <div class="vol"><label for="vmu">Música</label><input type="range" id="vmu" min="0" max="100" step="5"><span id="vmun"></span></div>
+  <div class="vol" title="Música do jogo"><label for="vmu">Fundo</label><input type="range" id="vmu" min="0" max="100" step="5"><span id="vmun"></span><button id="omu"></button></div>
+  <div class="vol" title="Golpes, impactos e skills"><label for="vda">Dano</label><input type="range" id="vda" min="0" max="100" step="5"><span id="vdan"></span><button id="oda"></button></div>
+  <div class="vol" title="Passos, você sendo atingido e inimigos caindo"><label for="vpe">Personagens</label><input type="range" id="vpe" min="0" max="100" step="5"><span id="vpen"></span><button id="ope"></button></div>
   <label>Resolução de render</label>
   <div class="row" id="rs"><button data-v="1">100%</button><button data-v=".75">75%</button><button data-v=".5">50%</button></div>
   <label>Sombras</label>
@@ -12942,33 +12943,35 @@ const fpsN=$('fpsn'),fpsD=$('fpsd');let fAcc=0,fCnt=0,fWorst=0,last=performance.
 const fwd=new THREE.Vector3(),right=new THREE.Vector3(),tmpV=new THREE.Vector3();
 /*som-31*/
 // ---------- som ---------- (arquivos em lib/sons.js, sintetizados por tools/som/sintetiza.py)
-const SND=(()=>{const V={on:true,fx:.8,mu:.5};try{const s=JSON.parse(store&&store.getItem('cz-som')||'null');if(s)Object.assign(V,s)}catch(e){}
- let cx=null,gF,gM,mus=null,live=0,ready=false;const B={},lastT={},lastI={},wet={};
+const SND=(()=>{// três canais independentes: mu fundo (música), da dano, pe personagens; cada um com volume e liga/desliga (muO, daO, peO)
+ const V={on:true,mu:.5,da:.8,pe:.8,muO:true,daO:true,peO:true},CH=['mu','da','pe'];try{const s=JSON.parse(store&&store.getItem('cz-som')||'null');if(s){if(s.fx!=null){if(s.da==null)s.da=s.pe=s.fx;delete s.fx}Object.assign(V,s)}}catch(e){}
+ const PE={pedra:1,terra:1,ferido:1,morre:1},chOf=n=>PE[n]?'pe':'da',lig=k=>V.on&&V[k+'O']&&V[k]>0;
+ let cx=null;const G={};let mus=null,live=0,ready=false;const B={},lastT={},lastI={},wet={};
  // nome: arquivos, volume, variação de tom, intervalo mínimo (s)
  const N={corte:[['corte1','corte2','corte3'],.34,.09,.05],hit:[['pancada1','pancada2','pancada3','pancada4'],.55,.08,.055],crit:[['critico'],.62,.06,.09],morre:[['queda'],.55,.1,.09],ferido:[['ferido'],.5,.08,.16],
   pedra:[['pedra1','pedra2','pedra3','pedra4'],.30,.07,.12],terra:[['terra1','terra2','terra3','terra4'],.27,.08,.12],tiro:[['tiro'],.38,.07,.08],magia:[['magia'],.46,.08,.055],giro:[['giro'],.8,.04,.2],gelo:[['gelo'],.72,.05,.2],crescente:[['crescente'],.62,.04,.2]};
  const bytes=s=>{const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a.buffer};
  const dec=async k=>{const S=window.CZ_SONS;if(!S||!S[k])return null;const b=await cx.decodeAudioData(bytes(S[k]));delete S[k];const d=b.getChannelData(0);let i=0;while(i<d.length&&Math.abs(d[i])<.002)i++;return{b,o:k==='musica'?0:Math.max(0,i/b.sampleRate-.002)}};
- const vol=()=>{if(!cx)return;const t=cx.currentTime;gF.gain.setTargetAtTime(V.on?V.fx*V.fx*1.35:0,t,.04);gM.gain.setTargetAtTime(V.on?V.mu*V.mu*.8:0,t,.25)};
+ const vol=()=>{if(!cx)return;const t=cx.currentTime;for(const k of CH)G[k].gain.setTargetAtTime(lig(k)?V[k]*V[k]*(k==='mu'?.8:1.35):0,t,k==='mu'?.25:.04)};
  async function start(){if(cx){if(cx.state!=='running'&&!document.hidden)cx.resume().catch(()=>{});return}const C=window.AudioContext||window.webkitAudioContext;if(!C||!window.CZ_SONS)return;
   try{cx=new C({latencyHint:'interactive'})}catch(e){return}cx.resume().catch(()=>{});
-  const lim=cx.createDynamicsCompressor();lim.threshold.value=-9;lim.knee.value=6;lim.ratio.value=12;lim.attack.value=.002;lim.release.value=.12;lim.connect(cx.destination);gF=cx.createGain();gM=cx.createGain();gF.gain.value=0;gM.gain.value=0;gF.connect(lim);gM.connect(lim);vol();
+  const lim=cx.createDynamicsCompressor();lim.threshold.value=-9;lim.knee.value=6;lim.ratio.value=12;lim.attack.value=.002;lim.release.value=.12;lim.connect(cx.destination);for(const k of CH){G[k]=cx.createGain();G[k].gain.value=0;G[k].connect(lim)}vol();
   const wait=()=>new Promise(r=>setTimeout(r,25));
   for(const k of Object.keys(window.CZ_SONS))if(k!=='musica'){try{B[k]=await dec(k)}catch(e){console.error('som',k,e)}await wait()}
-  ready=true;try{const m=await dec('musica');if(m){const s=cx.createBufferSource(),g=cx.createGain(),L=3840/58;s.buffer=m.b;s.loop=true;s.loopStart=.12;s.loopEnd=.12+L;g.gain.value=0;g.gain.linearRampToValueAtTime(1,cx.currentTime+5);s.connect(g);g.connect(gM);s.start(0,.12);mus=s}}catch(e){console.error('som musica',e)}}
+  ready=true;try{const m=await dec('musica');if(m){const s=cx.createBufferSource(),g=cx.createGain(),L=3840/58;s.buffer=m.b;s.loop=true;s.loopStart=.12;s.loopEnd=.12+L;g.gain.value=0;g.gain.linearRampToValueAtTime(1,cx.currentTime+5);s.connect(g);g.connect(G.mu);s.start(0,.12);mus=s}}catch(e){console.error('som musica',e)}}
  // toca um som: o={d atraso, v volume, r tom, x,z posição no mundo}
- function play(n,o){if(!ready||!V.on||V.fx<=0||cx.state!=='running'||live>18)return;const S=N[n],t=cx.currentTime,d=o&&o.d||0;if(t+d-(lastT[n]||-9)<S[3])return;lastT[n]=t+d;
+ function play(n,o){const c=chOf(n);if(!ready||!lig(c)||cx.state!=='running'||live>18)return;const S=N[n],t=cx.currentTime,d=o&&o.d||0;if(t+d-(lastT[n]||-9)<S[3])return;lastT[n]=t+d;
   let i=Math.floor(Math.random()*S[0].length);if(S[0].length>1&&i===lastI[n])i=(i+1)%S[0].length;lastI[n]=i;const b=B[S[0][i]];if(!b)return;
   let v=S[1]*(o&&o.v||1)*(1+(Math.random()-.5)*.24),p=0;if(o&&o.x!=null){const dx=o.x-P.pos.x,dz=o.z-P.pos.z,e=cam.matrixWorld.elements,q=Math.hypot(dx,dz);if(q>34)return;v/=1+q*q/160;p=Math.max(-.7,Math.min(.7,(dx*e[0]+dz*e[2])/13))}
-  const s=cx.createBufferSource(),g=cx.createGain();s.buffer=b.b;s.playbackRate.value=(o&&o.r||1)*(1+(Math.random()-.5)*2*S[2]);g.gain.value=v;s.connect(g);if(p&&cx.createStereoPanner){const q=cx.createStereoPanner();q.pan.value=p;g.connect(q);q.connect(gF)}else g.connect(gF);
+  const s=cx.createBufferSource(),g=cx.createGain();s.buffer=b.b;s.playbackRate.value=(o&&o.r||1)*(1+(Math.random()-.5)*2*S[2]);g.gain.value=v;s.connect(g);if(p&&cx.createStereoPanner){const q=cx.createStereoPanner();q.pan.value=p;g.connect(q);q.connect(G[c])}else g.connect(G[c]);
   live++;s.onended=()=>{live--;s.disconnect();g.disconnect()};s.start(t+d,b.o)}
  const big=m=>m.boss||m.drg?.78:m.sc>1.7?.88:1;
  // passos: toca quando cada pé encosta no chão
  let feet=null,fh=null;const up=[0,0];function steps(mv){if(!ready||!hero)return;if(fh!==hero){fh=hero;feet=['footl','footr'].map(k=>hero.getObjectByName(k)).filter(Boolean)}
   if(!mv||flying()||leapY>.05){up[0]=up[1]=0;return}const y0=hero.matrixWorld.elements[13];for(let i=0;i<feet.length;i++){const y=feet[i].matrixWorld.elements[13]-y0;if(y>.36)up[i]=1;else if(y<.2&&up[i]){up[i]=0;play(inSafe()?'pedra':'terra',{r:i?1.03:.98})}}}
- const ui=()=>{const b=$('bsom');if(b){b.textContent=V.on?'Som':'Som: mudo';b.classList.toggle('off',!V.on)}const r=$('som');if(r)for(const q of r.children)q.classList.toggle('on',(q.dataset.v==='1')===V.on);for(const[k,id]of[['fx','vfx'],['mu','vmu']]){const e=$(id);if(e){e.value=Math.round(V[k]*100);$(id+'n').textContent=Math.round(V[k]*100)+'%'}}};
+ const ui=()=>{const b=$('bsom');if(b){b.textContent=V.on?'Som':'Som: mudo';b.classList.toggle('off',!V.on)}const r=$('som');if(r)for(const q of r.children)q.classList.toggle('on',(q.dataset.v==='1')===V.on);for(const k of CH){const e=$('v'+k),b=$('o'+k);if(!e)continue;e.value=Math.round(V[k]*100);$('v'+k+'n').textContent=Math.round(V[k]*100)+'%';b.textContent=V[k+'O']?'Ligado':'Desligado';b.classList.toggle('on',V[k+'O']);b.setAttribute('aria-pressed',V[k+'O']);e.parentNode.classList.toggle('off',!V.on||!V[k+'O'])}};
  const set=o=>{Object.assign(V,o);try{store&&store.setItem('cz-som',JSON.stringify(V))}catch(e){}vol();ui()};
- for(const[k,id]of[['fx','vfx'],['mu','vmu']]){const e=$(id);if(e){e.oninput=()=>set({[k]:e.value/100});if(k==='fx')e.onchange=()=>play('hit')}}
+ const amostra=k=>{if(k!=='mu')play(k==='da'?'hit':'pedra')};for(const k of CH){const e=$('v'+k);if(!e)continue;e.oninput=()=>set({[k]:e.value/100,[k+'O']:true});e.onchange=()=>amostra(k);$('o'+k).onclick=()=>{set({[k+'O']:!V[k+'O']});setTimeout(()=>amostra(k),160)}}
  if($('som'))$('som').onclick=e=>{const b=e.target.closest('button');if(b)set({on:b.dataset.v==='1'})};if($('bsom'))$('bsom').onclick=()=>set({on:!V.on});
  addEventListener('keydown',e=>{if(e.code==='KeyN'&&!e.repeat&&!/INPUT|TEXTAREA/.test(e.target.tagName||''))set({on:!V.on})});
  for(const k of['pointerdown','keydown'])addEventListener(k,()=>{if(cx||$('ov').style.display==='none')start()},true);
@@ -12978,7 +12981,7 @@ const SND=(()=>{const V={on:true,fx:.8,mu:.5};try{const s=JSON.parse(store&&stor
   hit:(m,s,k)=>{const o={x:m.pos.x,z:m.pos.z,r:big(m)};if(s)play('crit',o);else play(k==='m'?'magia':'hit',o)},
   die:m=>play('morre',{x:m.pos.x,z:m.pos.z,r:m.boss?.62:big(m),v:m.boss?1.6:1}),
   skill:id=>{const n={giro:'giro',nova:'gelo',crescente:'crescente'}[id];if(n)play(n)},
-  st:()=>({state:cx&&cx.state,ready,live,mus:!!mus,n:Object.keys(B).length,lastT:{...lastT},cx,gF,gM})}})();
+  st:()=>({state:cx&&cx.state,ready,live,mus:!!mus,n:Object.keys(B).length,lastT:{...lastT},cx,G})}})();
 let moving=false;
 function moveToward(tx,tz,dt,stopAt){const dx=tx-P.pos.x,dz=tz-P.pos.z,L=Math.hypot(dx,dz);if(L<=stopAt+.04)return true;
  const st=Math.min(L-stopAt,(wingsOn()?8.2:6.8)*(DC.slow>0?.75:1)*(P.grude||1)*dt);P.pos.x+=dx/L*st;P.pos.z+=dz/L*st;P.rot=Math.atan2(dx,dz);moving=true;return false}
