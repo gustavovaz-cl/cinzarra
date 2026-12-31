@@ -77,3 +77,5 @@ corista, soprano, vigia e avaliador (Corista Calada, A Soprano, Vigia Vendado e 
 Vitrásis, O Retrato, Mil Pedaços, seus covis, os conjuntos, as armas e os efeitos (v71) são feitos por código para o Cinzarra.
 
 costurado, parcost, cirurgiao e irmas (Costurado, Par Costurado, O Cirurgião e Irmãs Fio e Agulha): corpo base Quaternius (CC0), couros, grampos, agulhas, braços de osso e saias feitos para o Cinzarra. Os demais bichos, sets, armas, a cidade Sutura e o cenário dos Vales de Hemath (v72) são feitos por código.
+
+Sons e musica: sintetizados para o Cinzarra (lib/tools/som/sintetiza.py), sem gravacoes nem bancos de terceiros.
