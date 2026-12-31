@@ -78,4 +78,28 @@ Vitrásis, O Retrato, Mil Pedaços, seus covis, os conjuntos, as armas e os efei
 
 costurado, parcost, cirurgiao e irmas (Costurado, Par Costurado, O Cirurgião e Irmãs Fio e Agulha): corpo base Quaternius (CC0), couros, grampos, agulhas, braços de osso e saias feitos para o Cinzarra. Os demais bichos, sets, armas, a cidade Sutura e o cenário dos Vales de Hemath (v72) são feitos por código.
 
-Sons e musica: sintetizados para o Cinzarra (lib/tools/som/sintetiza.py), sem gravacoes nem bancos de terceiros.
+Sons de golpe, passo e a musica Sombria: sintetizados para o Cinzarra (lib/tools/som/sintetiza.py).
+Musica Taverna: gerada para o Cinzarra com ACE-Step 1.5 turbo (modelo com licenca MIT).
+Sons das skills giro, nova e crescente: camadas montadas com gravacoes CC0 da colecao Jacob121294/bank-sfx (Hugging Face):
+  - cccrack (Freesound @Reitanna https://freesound.org/s/217760/, CC0-1.0, n. 717)
+  - break03 (Freesound @Johnny97 https://freesound.org/s/566446/, CC0-1.0, n. 909)
+  - Glass Shatter 2 (Freesound @Greg_Surr https://freesound.org/s/554564/, CC0-1.0, n. 910)
+  - Glass Smash (Freesound @dwswords https://freesound.org/s/848312/, CC0-1.0, n. 911)
+  - ice sounds 7 (Freesound @creeeeak https://freesound.org/s/437323/, CC0-1.0, n. 916)
+  - FX - Swoosh - Slow (Freesound @bolkmar https://freesound.org/s/475133/, CC0-1.0, n. 990)
+  - Whoosh 03 (Freesound @velcronator https://freesound.org/s/733890/, CC0-1.0, n. 991)
+  - Freezer Ice Stab Knife 05 (Freesound @Glitchedtones https://freesound.org/s/380272/, CC0-1.0, n. 1035)
+  - Sound Design Elements Impact SFX PS 017 (Freesound @AudioPapkin https://freesound.org/s/755054/, CC0-1.0, n. 1045)
+  - Real explosion recording (new year's eve, no effects) (Freesound @modusmogulus https://freesound.org/s/784163/, CC0-1.0, n. 1057)
+  - explosion01 (Freesound @V-ktor https://freesound.org/s/434426/, CC0-1.0, n. 1058)
+  - Boom_C_04 (Freesound @cabled_mess https://freesound.org/s/350973/, CC0-1.0, n. 1071)
+  - Short-Fireball-Woosh (Freesound @wjl https://freesound.org/s/267887/, CC0-1.0, n. 1103)
+  - Woosh, Ghost, Arrow pass, Fast, Curse, short (Freesound @julianmateo_ https://freesound.org/s/522693/, CC0-1.0, n. 1122)
+  - Energy/magic shot (Freesound @Iridiuss https://freesound.org/s/519414/, CC0-1.0, n. 1172)
+  - Swinging staff whoosh (low) 03 (Freesound @Nightflame https://freesound.org/s/422495/, CC0-1.0, n. 1231)
+  - Swoosh sound 4 (Freesound @Masgame https://freesound.org/s/347549/, CC0-1.0, n. 1239)
+  - sword slash energy wave (Freesound @greyfeather https://freesound.org/s/724716/, CC0-1.0, n. 1756)
+  - Axe Slash 1 (Freesound @smokebomb99 https://freesound.org/s/147290/, CC0-1.0, n. 1766)
+  - Axe Slash 2 (Freesound @smokebomb99 https://freesound.org/s/147289/, CC0-1.0, n. 1767)
+  - Unsheathed blade (Freesound @deleted_user_2906614 https://freesound.org/s/320521/, CC0-1.0, n. 1784)
+  - samurai slash (Freesound @nekoninja https://freesound.org/s/370204/, CC0-1.0, n. 1785)
