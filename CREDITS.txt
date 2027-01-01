@@ -131,6 +131,7 @@ Mais gravacoes CC0 usadas nas outras 12 skills (01/01/2027):
   - Sword hit (low metal) (Freesound @xkeril https://freesound.org/s/815763/, CC0-1.0, n. 1781)
   - Rocket Launch (Freesound @gracenew https://freesound.org/s/857959/, CC0-1.0, n. 1838)
   - Rocket Launch (Freesound @Jarusca https://freesound.org/s/521377/, CC0-1.0, n. 1842)
+  - Sword_Clash (31) (Freesound @JohnBuhr https://freesound.org/s/326809/, CC0-1.0, n. 1777)
 Sons da Nova Gelida e do Crescente (01/01/2027): misturados tambem com gravacoes do Sonniss GDC 2026 Game Audio Bundle (licenca do pacote: uso em jogos, sem repasse dos sons soltos):
   Alexander Kopeikin "100 kHz Designed Ice"; Epic Stock Media "Tower Defense Game" e "Elemental Mutation Whooshes and Impacts"; David Dumais Audio "Melee Weapons Sound Effects Pack 2"; 344 Audio "Historical Weapons Vol. 2" e "Elemental Palette Designed Vol. 1".
 Sons das outras 12 skills (01/01/2027), tambem com o pacote Sonniss GDC 2026: Alexander Kopeikin "Emotion and Magic"; Epic Stock Media "Elemental Mutation Whooshes and Impacts", "Synthesized Nature Loops and Sounds", "Anime Game", "Halloween Game" e "Public Spaces"; Cinematic Sound Design "Colossal Impacts"; InMotionAudio "Arc"; Ivo Vicic "Fireworks FX" e "Campfire - Bonfire FX"; 344 Audio "Bass Drops & Downers Vol. 1"; CB Sounddesign "Applicable Sounds"; David Dumais Audio "Melee Weapons Sound Effects Pack 2".
