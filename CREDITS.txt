@@ -105,6 +105,24 @@ Sons das skills giro, nova e crescente: camadas montadas com gravacoes CC0 da co
   - samurai slash (Freesound @nekoninja https://freesound.org/s/370204/, CC0-1.0, n. 1785)
   - Sound Design Elements Impact SFX PS 096 (Freesound @AudioPapkin https://freesound.org/s/816012/, CC0-1.0, n. 1297)
   - Ocean HOTM stereo5 (Freesound @itinerantmonk108 https://freesound.org/s/558761/, CC0-1.0, n. 1731)
+Mais gravacoes CC0 usadas nas outras 12 skills (01/01/2027):
+  - Small flamethrower tower (Freesound @PianoAlbert https://freesound.org/s/757844/, CC0-1.0, n. 749)
+  - S_O_1_Rocks_Falling_01 (Freesound @Tim_Verberne https://freesound.org/s/576106/, CC0-1.0, n. 757)
+  - Rock drop, rock foley (Freesound @SoundGuy1billione https://freesound.org/s/666673/, CC0-1.0, n. 758)
+  - Fire Magic (Freesound @qubodup https://freesound.org/s/442872/, CC0-1.0, n. 1102)
+  - Fireball (Freesound @NearTheAtmoshphere https://freesound.org/s/683179/, CC0-1.0, n. 1104)
+  - Fire Burst Flash (Freesound @Za-Games https://freesound.org/s/539972/, CC0-1.0, n. 1105)
+  - Magical focus energy (Freesound @Iridiuss https://freesound.org/s/519415/, CC0-1.0, n. 1171)
+  - Bag of rubble impact (Freesound @Sadiquecat https://freesound.org/s/691985/, CC0-1.0, n. 1292)
+  - Sound Design Elements Impact SFX PS 113 (Freesound @AudioPapkin https://freesound.org/s/827572/, CC0-1.0, n. 1298)
+  - Sound Design Elements Impact SFX PS 106 (Freesound @AudioPapkin https://freesound.org/s/827565/, CC0-1.0, n. 1299)
+  - thunder4 (Freesound @BeroundSound https://freesound.org/s/693877/, CC0-1.0, n. 1702)
+  - rock hitting icy lake (Freesound @ultraaxvii https://freesound.org/s/591152/, CC0-1.0, n. 1741)
+  - Real Steel Chain-whip  (Multiple cracks) (Freesound @modusmogulus https://freesound.org/s/791469/, CC0-1.0, n. 1763)
+  - Deep Boom (Freesound @Za-Games https://freesound.org/s/539968/, CC0-1.0, n. 1837)
+  - Decrepit Missile (Freesound @magnuswaker https://freesound.org/s/528813/, CC0-1.0, n. 1843)
 Sons da Nova Gelida e do Crescente (01/01/2027): misturados tambem com gravacoes do Sonniss GDC 2026 Game Audio Bundle (licenca do pacote: uso em jogos, sem repasse dos sons soltos):
   Alexander Kopeikin "100 kHz Designed Ice"; Epic Stock Media "Tower Defense Game" e "Elemental Mutation Whooshes and Impacts"; David Dumais Audio "Melee Weapons Sound Effects Pack 2"; 344 Audio "Historical Weapons Vol. 2" e "Elemental Palette Designed Vol. 1".
+Sons das outras 12 skills (01/01/2027), tambem com o pacote Sonniss GDC 2026: Alexander Kopeikin "Emotion and Magic"; Epic Stock Media "Elemental Mutation Whooshes and Impacts", "Synthesized Nature Loops and Sounds", "Anime Game", "Halloween Game" e "Public Spaces"; Cinematic Sound Design "Colossal Impacts"; InMotionAudio "Arc"; Ivo Vicic "Fireworks FX" e "Campfire - Bonfire FX"; 344 Audio "Bass Drops & Downers Vol. 1"; CB Sounddesign "Applicable Sounds"; David Dumais Audio "Melee Weapons Sound Effects Pack 2".
+Animacoes das skills do heroi: KayKit Character Animations, de Kay Lousberg (www.kaylousberg.com). Licenca: CC0 1.0.
 Nevoa da Nova Gelida: sequencia WispySmoke01, de Unity Labs (VFX Image Sequences). Licenca: CC0.
