@@ -121,6 +121,16 @@ Mais gravacoes CC0 usadas nas outras 12 skills (01/01/2027):
   - Real Steel Chain-whip  (Multiple cracks) (Freesound @modusmogulus https://freesound.org/s/791469/, CC0-1.0, n. 1763)
   - Deep Boom (Freesound @Za-Games https://freesound.org/s/539968/, CC0-1.0, n. 1837)
   - Decrepit Missile (Freesound @magnuswaker https://freesound.org/s/528813/, CC0-1.0, n. 1843)
+  - Firework Explosion 2 (Freesound @deleted_user_3544904 https://freesound.org/s/212682/, CC0-1.0, n. 1000)
+  - Firework Whistlers (Freesound @el_boss https://freesound.org/s/588199/, CC0-1.0, n. 1718)
+  - Fire Crispy (1) (Freesound @Wdomino https://freesound.org/s/507722/, CC0-1.0, n. 1736)
+  - Unsheathing a Katana Sword Blade SFX (Freesound @Soup_UnderScore https://freesound.org/s/708027/, CC0-1.0, n. 1753)
+  - Sword Unsheath (Freesound @hushless https://freesound.org/s/772113/, CC0-1.0, n. 1754)
+  - Sword_Clash (53) (Freesound @JohnBuhr https://freesound.org/s/326861/, CC0-1.0, n. 1773)
+  - Sword_Clash (22) (Freesound @JohnBuhr https://freesound.org/s/326838/, CC0-1.0, n. 1774)
+  - Sword hit (low metal) (Freesound @xkeril https://freesound.org/s/815763/, CC0-1.0, n. 1781)
+  - Rocket Launch (Freesound @gracenew https://freesound.org/s/857959/, CC0-1.0, n. 1838)
+  - Rocket Launch (Freesound @Jarusca https://freesound.org/s/521377/, CC0-1.0, n. 1842)
 Sons da Nova Gelida e do Crescente (01/01/2027): misturados tambem com gravacoes do Sonniss GDC 2026 Game Audio Bundle (licenca do pacote: uso em jogos, sem repasse dos sons soltos):
   Alexander Kopeikin "100 kHz Designed Ice"; Epic Stock Media "Tower Defense Game" e "Elemental Mutation Whooshes and Impacts"; David Dumais Audio "Melee Weapons Sound Effects Pack 2"; 344 Audio "Historical Weapons Vol. 2" e "Elemental Palette Designed Vol. 1".
 Sons das outras 12 skills (01/01/2027), tambem com o pacote Sonniss GDC 2026: Alexander Kopeikin "Emotion and Magic"; Epic Stock Media "Elemental Mutation Whooshes and Impacts", "Synthesized Nature Loops and Sounds", "Anime Game", "Halloween Game" e "Public Spaces"; Cinematic Sound Design "Colossal Impacts"; InMotionAudio "Arc"; Ivo Vicic "Fireworks FX" e "Campfire - Bonfire FX"; 344 Audio "Bass Drops & Downers Vol. 1"; CB Sounddesign "Applicable Sounds"; David Dumais Audio "Melee Weapons Sound Effects Pack 2".
