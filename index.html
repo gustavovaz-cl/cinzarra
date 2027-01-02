@@ -759,6 +759,10 @@ const ZW={};
 [[33,0xff7a4a,1750,1450,['Agulhão da Garganta',6],['Cajado da Veia',13],['Arco de Sutura',8],['Cetro do Pulso',16],['Serra do Cirurgião',7],['Cajado das Lancetas',24]],
  [34,0xe8d4a4,1905,1580,['Foice de Descosturar',5],['Cajado do Carretel',12],['Lâmina Abre-Casas',2],['Cetro da Meada',14],['Tesoura das Irmãs',7],['Cajado das Duas Agulhas',24]]].forEach(([z,tc,d,md,w,st,w2,st2,bw,bst])=>{const q=ZLV[z][0],mk=([nm,as],dq,boss)=>{const B=WEAP[as],k=boss?1.15:1,o={n:nm,as,tc,q:q+dq,d:Math.round((B.md?22+z*.6:d*(B.v&&B.v<.8?.78:1))*k),two:B.two,v:B.v};if(B.md)o.md=Math.round(md*k);if(boss)o.boss=z;WEAP.push(o);return WEAP.length-1};
  ZW[z]={w:mk(w,0),st:mk(st,0),w2:mk(w2,1),st2:mk(st2,1),bw:mk(bw,0,1),bst:mk(bst,0,1)}});
+// v74-esp: espadas da folha da Tripo. tz = zona dona; tripo = 1 (queda rara, ver trpDrop)
+[['Lâmina Rubra',4],['Gume do Brejo Verde',8],['Nó da Geada',12],['Fio da Corrente Azul',16],['Asa de Osso',20],['Brasa Negra',24,1],['Chifre Lunar',26],['Disco do Sol Partido',28],['Espinho do Vazio',32],['Lâmina da Noite Roxa',34]].forEach(([n,z,two])=>{
+ const B=z<5?null:WEAP[ZW[z].w];WEAP.push({n,q:z<5?34:ZLV[z][0],d:z<5?84:Math.round(B.d*(B.v&&B.v<.8?1/.78:1)*1.1),two:two||0,v:two?1.12:1,tz:z,tripo:1})});
+const TZW={};WEAP.forEach((w,i)=>{if(w.tripo)TZW[w.tz]=i});
 const WTYP=['espada','machado','espada2','adaga','maca','lanca','foice','machado','espada','machado','espada','cajado','cajado','cajado','cajado','machado','cajado','maca','cajado','lanca','cajado','adaga','cajado','espada','cajado'];
 for(let i=WTYP.length;i<WEAP.length;i++)WTYP[i]=WTYP[WEAP[i].as];
 const WTY={espada:{n:'Espada',v:.92,crit:.05,agi:1,d:'Rápida: +5% de crítico e dano extra com Agilidade.'},
@@ -5941,8 +5945,139 @@ const DW={
   add(new T.CylinderGeometry(.038,.030,.04,12),si,0,-.45,0);for(let i=0;i<4;i++)add(VS(.12,.018,.015,i+120),i%2?nv:ic,0,-.46,0,Math.PI+Math.sin(i*1.571)*.3,0,Math.cos(i*1.571)*.3);g.userData.tip=1.80}};
 function drg(o,g,add){DW[o.f](o,g,add);fuse(g)}
 
-const TYP={sword,axe,mace,pole,staff,drg};
-function build(o){const g=new T.Group();g.userData.wt=o.t;TYP[o.t](o,g,kit(g));{const d=o.t==='sword'?Math.min(.2,(o.gl||.34)*.5):o.t==='axe'?.22:o.t==='mace'?.18:0;if(d)for(const c of g.children)c.position.y+=d;g.userData.dy=d}if(!BT){BT=metTex(1);GT=metTex(0)}const bc=new Map();g.traverse(m=>{if(!m.isMesh||!m.material.userData||!m.material.userData.wenv||m.material.emissiveIntensity>0)return;const x=m.material;if(m.geometry.userData.blade){if(!bc.has(x)){const y=x.clone();if(m.geometry.userData.sw){if(!IT)IT=inlayTex();y.map=IT}y.roughnessMap=BT;y.bumpMap=BT;y.bumpScale=.0012;y.roughness=1;bc.set(x,y)}m.material=bc.get(x)}else if(!x.roughnessMap){x.roughnessMap=GT;x.bumpMap=GT;x.bumpScale=.001;x.roughness=1}});g.traverse(m=>{if(!m.isMesh||m.userData.rune)return;m.castShadow=true;const x=m.material;if(x.emissiveIntensity>0){m.userData.gem=1;if(!GEM.weaponGem(m)){x.userData.mt=1;x.metalness=.3;x.roughness=.12}}});return g}
+// ---- v74-esp: dez espadas desenhadas a partir da folha que o Vaz criou na Tripo (01/01/2027). Modelo próprio, feito por código. ----
+// Tipo 'trp' em WSH: {t:'trp',f:'nome',gl:comprimento do cabo}. Lâmina com cor em degradê (cor por vértice) e marcada como blade
+// (a aura de raridade usa o contorno dela). Peças pequenas são fundidas por material (fuse) para gastar poucas chamadas de desenho.
+const TE=(()=>{let K=0;
+ const C=h=>new T.Color(h).convertSRGBToLinear();
+ // cor por vértice: f(t de 0 a 1 ao longo da lâmina, lado -1 dorso/esquerda +1 fio/direita, e de 0 no meio a 1 na borda) -> cor hex
+ function paint(geo,L,prof,o,f){const a=geo.attributes.position,n=a.count,cl=new Float32Array(n*3),cc=new T.Color();
+  for(let i=0;i<n;i++){const y=a.getY(i),t=Math.min(1,Math.max(0,y/L)),p=PRO[prof](t,o.W,o),c0=(p.c||0)*L-(o.bd||0)*t*t*L,x=a.getX(i)-c0,s=x>=0?1:-1,w=(s>0?p.r:p.l)||1e-4,e=Math.min(1,Math.abs(x)/w);
+   const v=f(t,s,e);cc.copy(typeof v==='number'?C(v):v);cl[i*3]=cc.r;cl[i*3+1]=cc.g;cl[i*3+2]=cc.b}
+  geo.setAttribute('color',new T.BufferAttribute(cl,3));return geo}
+ // degradê por paradas [[t,cor],...]
+ const ramp=st=>{const cs=st.map(([t,c])=>[t,C(c)]);return t=>{for(let i=1;i<cs.length;i++)if(t<=cs[i][0]){const k=(t-cs[i-1][0])/Math.max(1e-4,cs[i][0]-cs[i-1][0]);return cs[i-1][1].clone().lerp(cs[i][1],k)}return cs[cs.length-1][1].clone()}};
+ // lâmina com perfil próprio: pf(t,W) -> {l,r,c,th}
+ function blade(add,mt,L,W,pf,o,f,y){const k='te'+(K++);PRO[k]=(t,w,oo)=>pf(t,w,oo);o=Object.assign({W},o||{});const g=bladeGeo(L,W,k,Object.assign({n:44},o));if(f)paint(g,L,k,o,f);
+  if(f){mt.vertexColors=true}const m=add(g,mt,0,y||0,0);m.userData.keep=1;g.userData.prof=k;return m}
+ // fio aceso ao longo de uma borda da lâmina
+ function edge(add,mt,L,W,k,o,s,t0,t1,r,y){const P=[];for(let i=0;i<=30;i++){const t=t0+(t1-t0)*i/30,p=PRO[k](t,W,o),c0=(p.c||0)*L-(o.bd||0)*t*t*L;P.push([c0+s*(s>0?p.r:p.l)*.97,(y||0)+t*L,0])}
+  return add(tap(P,q=>r*(q<.08?q/.08:q>.9?(1-q)/.1:1)+.0006,48,5),mt)}
+ // meia-lua achatada: raio externo Rr, largura w, de a0 a a1 (rad); as pontas afinam
+ function cres(Rr,w,a0,a1,d){const s=new T.Shape(),n=24;for(let i=0;i<=n;i++){const a=a0+(a1-a0)*i/n,x=Math.cos(a)*Rr,y=Math.sin(a)*Rr;i?s.lineTo(x,y):s.moveTo(x,y)}for(let i=n;i>=0;i--){const a=a0+(a1-a0)*i/n,k=Math.sin((i/n)*PI),r=Rr-w*k;s.lineTo(Math.cos(a)*r,Math.sin(a)*r)}return ext(s,d||.022,.006)}
+ const tip=(t,a)=>t<a?1:Math.pow(Math.max(0,(1-t)/(1-a)),.85);
+ const mat=(c,m,r,e,ei)=>{const x=M(c,m,r,e,ei);return x};
+ // metal colorido: menos espelho que o aço comum, senão o degradê some no reflexo
+ const metv=(m,r)=>{const x=M(0xffffff,m==null?.82:m,r==null?.3:r);x.userData.wenv=1;x.userData.keepR=1;return x};
+ const crys=(e,ei)=>{const x=M(0xffffff,.45,.18,e,ei);x.userData.mt=1;return x};
+ // textura da rachadura de brasa (linha central irregular com galhos)
+ let CRK=null;function crackTex(){if(CRK)return CRK;const W=64,H=512,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,W,H);let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647;
+  const line=(w,col,bl)=>{g.strokeStyle=col;g.lineWidth=w;g.shadowColor=col;g.shadowBlur=bl;g.lineJoin='round';g.beginPath();let x=W/2;g.moveTo(x,H);for(let y=H;y>0;y-=10){x=W/2+(r()-.5)*W*.42;g.lineTo(x,y)}g.stroke()};
+  s=7;line(16,'#ff4a08',18);s=7;line(7,'#ff9a30',8);s=7;line(2.4,'#fff2c0',3);
+  s=21;for(let k=0;k<22;k++){const y=r()*H,x=W/2+(r()-.5)*10,dx=(r()<.5?-1:1)*(6+r()*18);g.strokeStyle='#ff7a20';g.lineWidth=1.5+r()*1.5;g.shadowBlur=6;g.beginPath();g.moveTo(x,y);g.lineTo(x+dx*.5,y-4-r()*8);g.lineTo(x+dx,y-10-r()*14);g.stroke()}
+  CRK=new T.CanvasTexture(c);return CRK}
+ // textura de penas (asa de osso): fileiras em V ao longo da lâmina
+ let FTX=null;function featherTex(){if(FTX)return FTX;const W=128,H=512,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');const G=g.createLinearGradient(0,0,W,0);G.addColorStop(0,'#c8b89a');G.addColorStop(.5,'#f4ecd8');G.addColorStop(1,'#d8ccb0');g.fillStyle=G;g.fillRect(0,0,W,H);
+  let s=3;const r=()=>(s=(s*16807)%2147483647)/2147483647;for(let y=0;y<H+40;y+=22+r()*10){g.strokeStyle='rgba(90,70,48,.55)';g.lineWidth=1.6;g.beginPath();g.moveTo(0,y);g.quadraticCurveTo(W*.5,y-30,W,y);g.stroke();g.strokeStyle='rgba(255,255,248,.6)';g.lineWidth=1;g.beginPath();g.moveTo(0,y+3);g.quadraticCurveTo(W*.5,y-27,W,y+3);g.stroke()}
+  for(let k=0;k<300;k++){g.fillStyle=`rgba(120,96,70,${.05+r()*.1})`;g.fillRect(r()*W,r()*H,1,4+r()*10)}
+  FTX=new T.CanvasTexture(c);FTX.encoding=T.sRGBEncoding;return FTX}
+ // textura de nós entrelaçados (luva da Nó da Geada)
+ let KTX=null;function knotTex(){if(KTX)return KTX;const S=256,c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d');g.fillStyle='#8a8478';g.fillRect(0,0,S,S);g.lineCap='round';
+  const band=(f,w,col)=>{g.strokeStyle=col;g.lineWidth=w;g.beginPath();for(let i=0;i<=80;i++){const t=i/80,[x,y]=f(t);i?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()};
+  for(const ph of[0,Math.PI]){const f=t=>[S/2+Math.sin(t*Math.PI*4+ph)*S*.32,t*S];band(f,22,'#3a3630');band(f,14,'#d8d0c0');band(f,5,'#fff8ea')}
+  for(const ph of[0,Math.PI]){const f=t=>[t*S,S/2+Math.sin(t*Math.PI*2+ph)*S*.18];band(f,14,'#3a3630');band(f,8,'#c8c0b0')}
+  KTX=new T.CanvasTexture(c);KTX.wrapS=KTX.wrapT=T.RepeatWrapping;return KTX}
+ const D={
+ // 1 · Disco do Sol Partido: lâmina escura que acende em ouro na ponta, fita dourada torcida e disco solar com chifres em meia-lua
+ sol(o,g,add){const au=met('gold'),dk=met(0x3a3026),gm=M(0x201004,.4,.15,0xffc040,.9),L=1.4,W=.046;
+  grip(add,-.3,0,.028,LEATHER(0x3a2410),au);pommel(add,-.31,'spike',au);horn(add,au,[0,-.36,0],[.02,-.44,0],[.08,-.5,0],.018,0);
+  const rp=ramp([[0,0x3a3022],[.45,0x5a4a30],[.72,0xc89a40],[1,0xffd880]]);const pf=(t,w)=>{const k=tip(t,.78)*(1-.15*t);return{l:w*k,r:w*k*(.9+.25*Math.sin(t*PI*5)*(t>.3&&t<.85)),c:.01*Math.sin(t*PI*3)}};
+  blade(add,metv(),L,W,pf,{th:.26},(t,s,e)=>rp(t).lerp(C(0xfff0c0),e>.85?.35:0),.06);
+  const P=[];for(let i=0;i<=60;i++){const t=.08+i/60*.8,a=t*PI*7;P.push([Math.cos(a)*W*.55+.01*Math.sin(t*PI*3),.06+t*L,Math.sin(a)*.016])}add(tap(P,q=>.007*(1-.5*q)+.002,120,6),au);
+  const rg=add(new T.TorusGeometry(.11,.016,8,36),au,0,.12,0);add(new T.TorusGeometry(.075,.009,6,30),au,0,.12,0);const dc=add(new T.CylinderGeometry(.06,.06,.02,24),dk,0,.12,0,PI/2,0,0);
+  add(new T.SphereGeometry(.03,14,10),gm,0,.12,0).scale.set(1,1,.9);
+  for(const s of[-1,1]){const c1=add(cres(.22,.075,-1.8,-.05),au,s*.1,.32,0);c1.scale.x=s;const c2=add(cres(.13,.05,.15,1.7),au,s*.09,-.03,0);c2.scale.x=s}
+  const lu=M(0xfff4d8,.6,.25,0xffe0a0,.25);lu.userData.mt=1;for(const s of[-1,1]){const c=add(cres(.17,.04,-1.6,-.25),lu,s*.11,.31,.016);c.scale.x=s}
+  g.userData.tip=1.6},
+ // 2 · Espinho do Vazio: cristal roxo escuro cheio de lascas, cabo longo e ponta de flecha no pomo
+ vazio(o,g,add){const cr=crys(0x3a18a0,.35),sh=M(0x4a2c90,.5,.18,0x3010a0,.55),dm=met('dark'),L=1.42,W=.05;
+  grip(add,-.44,0,.022,LEATHER(0x2a2a32),dm);add(shard(.12,.05,.02),sh,0,-.52,0,PI,0,0);for(const s of[-1,1])add(shard(.07,.02,.012),sh,s*.04,-.5,0,0,0,s*2.3);
+  const rp=ramp([[0,0x1c1040],[.5,0x3a2478],[1,0x7a60d0]]);const pf=(t,w)=>{const f=(t*7)%1,hk=t>.1&&t<.8?Math.max(0,.5-f)*.9:0,k=tip(t,.8);return{l:w*k*(1+hk*.6),r:w*k*(1+hk)}};
+  blade(add,cr,L,W,pf,{th:.3,fu:.35},(t,s,e)=>rp(t).lerp(C(0xb8a0ff),e>.8?.45:0),.02);
+  for(const s of[-1,1])for(let k=0;k<7;k++){const t=.06+k*.1,y=.02+t*L,l=(.13-.012*k)*(k%2?.75:1),x=s*W*(1.1+.2*(k%2));const m=add(shard(l,l*.22,.012),sh,x+s*l*.25,y+l*.35,0,0,0,-s*(1.0-.05*k))}
+  for(const [x,y,l,r] of[[-.1,.02,.2,1.9],[.1,.02,.2,-1.9],[-.07,.1,.24,.9],[.07,.1,.24,-.9],[-.04,-.02,.14,2.6],[.04,-.02,.14,-2.6]])add(shard(l,l*.22,.016),sh,x,y,0,0,0,r);
+  add(new T.IcosahedronGeometry(.05,0),sh,0,.02,0).scale.set(1.4,1,.7);g.userData.tip=1.5},
+ // 3 · Chifre Lunar: lâmina larga de roxo profundo a prata, pérola acesa e chifres de marfim na guarda
+ lua(o,g,add){const iv=dBone(0xeadfc8),sv=met('silver'),pe=M(0x302040,.2,.1,0xe0d0ff,.9),L=1.5,W=.08;
+  grip(add,-.34,0,.03,LEATHER(0x3a2450),sv);add(new T.SphereGeometry(.04,16,12),pe,0,-.38,0);add(lathe([[0,-.41],[.02,-.43],[0,-.5]],8),sv);
+  const rp=ramp([[0,0x2a1848],[.25,0x5a3c8c],[.55,0xa890d0],[.8,0xd8d4ec],[1,0xf4f2fa]]);const pf=(t,w)=>{const k=t<.86?1-.12*t:(1-.12*.86)*Math.pow(Math.max(0,(1-t)/.14),.9);return{l:w*k,r:w*k}};
+  const b=blade(add,metv(),L,W,pf,{th:.2,fu:.3},(t,s,e)=>rp(t).lerp(C(0xffffff),e>.88?.4:0),.05);
+  const ins=add(new T.OctahedronGeometry(1,0),M(0x201030,.3,.1,0xb090ff,1.1),0,.34,0);ins.scale.set(.03,.14,.02);
+  add(new T.SphereGeometry(.05,18,14),pe,0,.06,0);add(new T.TorusGeometry(.07,.01,6,26),sv,0,.06,0);
+  for(const s of[-1,1]){horn(add,iv,[s*.04,.09,0],[s*.19,.22,0],[s*.24,.02,0],.028,.08);horn(add,iv,[s*.04,.04,0],[s*.15,-.02,0],[s*.12,-.2,0],.022,.08);horn(add,iv,[s*.06,.07,0],[s*.13,.18,0],[s*.08,.22,0],.012,0)}
+  const ar=add(new T.TorusGeometry(.13,.01,6,30,PI*1.1),iv,0,.06,0);ar.rotation.z=-PI*.55;g.userData.tip=1.6},
+ // 4 · Nó da Geada: lâmina reta de azul-petróleo a branco, luva com nós entrelaçados e gema turquesa
+ geada(o,g,add){const sv=met('steel'),kn=M(0x9a8a70,.85,.45);const kt=knotTex();kt.repeat.set(4,5);kn.map=kt;kn.bumpMap=kt;kn.bumpScale=.006;kn.userData.wenv=1;const gm=M(0x042428,.3,.08,0x30e0d0,1),L=1.45,W=.062;
+  grip(add,-.3,0,.03,LEATHER(0x1c2024),sv);add(lathe([[0,-.3],[.05,-.31],[.055,-.34],[.04,-.37],[0,-.38]],14),sv);add(new T.SphereGeometry(.026,12,10),gm,0,-.34,0).scale.set(1,1,1.9);
+  const rp=ramp([[0,0x184a58],[.3,0x4a8a9a],[.6,0xb8dce4],[1,0xf2f8fa]]);const pf=(t,w)=>{const k=t<.84?1-.08*t:(1-.08*.84)*Math.pow(Math.max(0,(1-t)/.16),.8);return{l:w*k,r:w*k}};
+  blade(add,metv(),L,W,pf,{th:.22},(t,s,e)=>rp(t).lerp(C(0xffffff),e>.86?.4:0),.02);
+  const half=[[0,-.01],[.1,-.01],[.11,.06,.08,.14],[.06,.26],[0,.36]];add(ext(shp([...half,...mirX(half).reverse()]),.034,.008),kn,0,.02,0);
+  add(lathe([[0,-.02],[.06,-.02],[.075,0],[.06,.02],[0,.02]],16),sv);const gg=add(new T.SphereGeometry(.045,20,14),gm,0,.1,0);gg.scale.set(1.05,1.4,.78);add(new T.TorusGeometry(.05,.007,6,22),sv,0,.1,0).scale.set(1,1.3,1);
+  g.userData.tip=1.5},
+ // 5 · Gume do Brejo Verde: cimitarra de cristal verde com entalhe perto da guarda, garra de osso dourado no punho
+ brejo(o,g,add){const cr=crys(0x10a030,.4),bn=dBone(0xd8c08a),au=met('gold'),L=1.36,W=.07,cv=.2;
+  grip(add,-.3,0,.03,LEATHER(0x6a3a1a),au);add(lathe([[0,-.3],[.05,-.31],[.06,-.35],[.045,-.38],[0,-.4]],12),au);horn(add,bn,[0,-.36,0],[-.05,-.42,0],[-.1,-.4,0],.02);
+  const rp=ramp([[0,0x0c3a12],[.3,0x1c8a2a],[.7,0x60d070],[1,0xd0f4c8]]);const pf=(t,w)=>{const tp=tip(t,.72),n=t>.1&&t<.2?.35+.65*Math.abs((t-.15)/.05):1;return{l:w*.35*tp,r:w*(.75+.55*Math.sin(Math.min(1,t/.8)*PI*.7))*tp*n,c:-cv*t*t}};
+  blade(add,cr,L,W,pf,{th:.34,fu:.25},(t,s,e)=>rp(t).lerp(C(0xe8ffe0),s>0&&e>.82?.35:0),.02);
+  for(const s of[-1,1]){horn(add,bn,[s*.02,.0,0],[s*.1,.02,0],[s*.11,.12,0],.022,.08)}horn(add,bn,[-.02,.06,0],[-.08,.16,0],[-.04,.22,0],.016,.05);
+  add(lathe([[0,-.02],[.045,-.02],[.055,.02],[.04,.06],[0,.06]],12),au);g.userData.tip=1.45},
+ // 6 · Lâmina da Noite Roxa: aço negro com o fio em chama roxa e garras curtas na guarda
+ noite(o,g,add){const dk=met('black'),gl=M(0x100418,.2,.2,0x9040ff,1.5),L=1.5,W=.05,bd=.06;
+  grip(add,-.32,0,.028,LEATHER(0x141218),dk);pommel(add,-.33,'spike',dk);horn(add,dk,[0,-.38,0],[.06,-.42,0],[.1,-.38,0],.015,0);
+  const rp=ramp([[0,0x141218],[.6,0x1c1826],[1,0x2a2238]]);const pf=(t,w)=>{const k=tip(t,.8),f=(1+.18*Math.sin(t*PI*6))*(t>.2?1:1);return{l:w*k,r:w*k*f}};
+  const b=blade(add,metv(),L,W,pf,{th:.24,bd},(t,s,e)=>e>.7?rp(t).lerp(C(0x8a4ae8),(e-.7)/.3*(s>0?1:.6)):rp(t),.03);
+  edge(add,gl,L,W,b.geometry.userData.prof,{W,bd},1,.08,.96,.0045,.03);edge(add,gl,L,W,b.geometry.userData.prof,{W,bd},-1,.3,.9,.003,.03);
+  add(ext(shp([[-.07,-.02],[.07,-.02],[.08,.03],[-.08,.03]]),.045,.01),dk,0,.01,0);for(const s of[-1,1]){horn(add,dk,[s*.07,.02,0],[s*.14,.06,0],[s*.12,.16,0],.016,.06);horn(add,dk,[s*.07,0,0],[s*.13,-.04,0],[s*.1,-.12,0],.014,.06)}
+  g.userData.tip=1.55},
+ // 7 · Brasa Negra: espadão de obsidiana com uma rachadura de brasa viva no meio e guarda de ganchos
+ brasa(o,g,add){const ob=met(0x2a2830),sv=met('silver'),em=M(0x200400,.3,.2,0xff5010,1.6),L=1.55,W=.115;
+  grip(add,-.44,0,.034,LEATHER(0x181414),ob);add(new T.SphereGeometry(.03,12,10),em,0,-.2,0).scale.set(1,1.6,1.2);for(const s of[-1,1])horn(add,ob,[0,-.44,0],[s*.08,-.5,0],[s*.16,-.46,0],.024,.05);add(lathe([[0,-.44],[.04,-.45],[0,-.56]],10),ob);
+  const rp=ramp([[0,0x141216],[.7,0x1e1a1e],[1,0x2a2428]]);const pf=(t,w)=>{const rc=t<.06?.62:t<.1?.62+.38*(t-.06)/.04:1,tp=t<.8?1:Math.max(0,(1-t)/.2),nt=t>.62&&t<.7?.82:1;return{l:w*rc*tp*nt*(t>.8?.6+.4*tp:1),r:w*rc*(t<.8?1:Math.pow(tp,.6))}};
+  const b=blade(add,metv(),L,W,pf,{th:.2,fu:.4},(t,s,e)=>rp(t).lerp(C(0x8a8a94),e>.88?.6:0),.04);
+  const cm=new T.MeshBasicMaterial({map:crackTex(),color:new T.Color(0xffffff).multiplyScalar(1.6),transparent:true,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false});
+  for(const s of[-1,1]){const pg=new T.PlaneGeometry(W*.9,L*.8,1,1),p=new T.Mesh(pg,cm);p.position.set(0,.04+.08*L+L*.4,s*.0125);if(s<0)p.rotation.y=PI;p.userData.rune=1;p.renderOrder=2;g.add(p)}
+  add(ext(shp([[-.1,-.03],[.1,-.03],[.12,.04],[-.12,.04]]),.06,.012),ob,0,.01,0);
+  for(const s of[-1,1]){horn(add,ob,[s*.1,.03,0],[s*.24,.06,0],[s*.2,.22,0],.032,.06);horn(add,sv,[s*.19,.16,0],[s*.16,.2,0],[s*.12,.2,0],.012,0);horn(add,ob,[s*.1,0,0],[s*.22,-.06,0],[s*.18,-.2,0],.028,.06);horn(add,sv,[s*.17,-.15,0],[s*.13,-.17,0],[s*.1,-.15,0],.01,0)}
+  add(new T.SphereGeometry(.026,12,10),em,0,.01,.03);add(new T.SphereGeometry(.026,12,10),em,0,.01,-.03);g.userData.tip=1.7},
+ // 8 · Asa de Osso: lâmina de marfim em forma de asa com penas, membrana roxa presa sob a guarda e cabo de carne seca
+ asa(o,g,add){const fm=M(0xffffff,.05,.5,0,0,1);fm.map=featherTex();fm.bumpMap=featherTex();fm.bumpScale=.004;const hb=dBone(0x7a4656),mb=M(0x4a2458,.05,.55,0,0,1);mb.side=T.DoubleSide;const gm=M(0x300404,.3,.1,0xff3010,1.2),L=1.5,W=.12;
+  add(tap([[0,-.36],[.015,-.2],[-.01,-.08],[0,.03]],q=>.034+.008*Math.sin(q*PI),30,9,.18),hb);horn(add,hb,[0,-.34,0],[-.03,-.4,0],[-.09,-.43,0],.03,.1);
+  const pf=(t,w)=>{const tp=tip(t,.5),hump=t<.35?Math.sin(t/.35*PI*.5):1;return{l:w*(.3+1.5*hump*Math.pow(1-t,1.5))*tp,r:w*.45*tp*(1+.4*Math.sin(t*PI)),c:.04*Math.sin(t*PI)*t}};
+  blade(add,fm,L,W,pf,{th:.3,fu:.7},null,.04);
+  const k=add(new T.IcosahedronGeometry(.055,1),hb,0,.04,0);k.scale.set(1.3,1,.8);add(new T.SphereGeometry(.014,8,6),gm,-.035,.06,.04);add(new T.SphereGeometry(.014,8,6),gm,-.035,.06,-.04);
+  const J=[-.03,.0],RB=[[-.34,.02],[-.32,-.2],[-.18,-.27],[-.06,-.2]];for(const [x,y] of RB)horn(add,hb,[J[0],J[1],0],[(J[0]+x)*.55,(J[1]+y)*.5+.05,0],[x,y,0],.013,.04);
+  const mem=[[J[0],J[1]],[-.34,.02],[-.3,-.1,-.32,-.2],[-.24,-.2,-.18,-.27],[-.11,-.21,-.06,-.2],[-.04,-.12,-.03,-.02]];add(ext(shp(mem),.005,0),mb,0,0,0);g.userData.tip=1.55},
+ // 9 · Fio da Corrente Azul: lâmina fina e comprida de azul fundo a prata, lascas de cristal azul na base
+ corrente(o,g,add){const sh=M(0x2a70d0,.4,.15,0x1a58d0,.7),dm=met(0x2a3a58),L=1.62,W=.033;
+  grip(add,-.32,0,.025,LEATHER(0x18283e),dm);add(shard(.08,.025,.02),sh,0,-.38,0,PI,0,0);
+  const rp=ramp([[0,0x123a90],[.3,0x2a8ae0],[.55,0xa8cce0],[1,0xf2f4f8]]);const pf=(t,w)=>{const k=tip(t,.82);return{l:w*.8*k,r:w*k,c:-.07*t*t}};
+  blade(add,metv(),L,W,pf,{th:.26},(t,s,e)=>rp(t).lerp(C(0xffffff),s>0&&e>.82?.45:0),.02);
+  for(const [x,y,l,r] of[[.05,.1,.16,-.7],[-.05,.07,.13,.8],[.06,.2,.12,-.5],[-.04,.2,.1,.5],[.03,-.02,.1,-2.3],[-.03,-.01,.09,2.4],[.02,.3,.08,-.3]])add(shard(l,l*.22,.014),sh,x,y,0,0,0,r);
+  add(new T.IcosahedronGeometry(.036,0),sh,0,.02,0).scale.set(1.5,1,.8);g.userData.tip=1.65},
+ // 10 · Lâmina Rubra: aço negro com faixa vermelha acesa no dorso, guarda de espinhos com núcleo em brasa e anel na ponta
+ rubra(o,g,add){const dk=met('black'),gl=M(0x200204,.2,.2,0xff1a20,1.7),L=1.55,W=.05;
+  grip(add,-.34,0,.027,LEATHER(0x120c0e),dk);horn(add,dk,[0,-.34,0],[0,-.44,0],[.04,-.52,0],.022,0);for(const s of[-1,1])horn(add,dk,[0,-.4,0],[s*.05,-.42,0],[s*.08,-.38,0],.01,0);
+  const pf=(t,w)=>{const k=tip(t,.86);return{l:w*k*(1+.12*t),r:w*k,c:-.03*t}};
+  const b=blade(add,metv(),L,W,pf,{th:.24},(t,s,e)=>{const bk=C(0x1a1416);if(t>.88)return bk.lerp(C(0xe06070),(t-.88)/.12*.8);return s<0&&e>.35?C(0xc01020).lerp(C(0xff5060),(e-.35)*.4):bk},.03);
+  edge(add,gl,L,W,b.geometry.userData.prof,{W},-1,.04,.9,.0042,.03);
+  const rc=M(0x300406,.3,.15,0xff2020,1.5);add(new T.OctahedronGeometry(.04,0),rc,0,.04,0).scale.set(1,1.5,.9);
+  for(const s of[-1,1]){horn(add,dk,[s*.03,.06,0],[s*.08,.2,0],[s*.03,.34,0],.024,0);horn(add,dk,[s*.03,.02,0],[s*.14,-.06,0],[s*.12,-.22,0],.026,0);horn(add,dk,[s*.05,.04,0],[s*.16,.06,0],[s*.24,.02,0],.016,0)}
+  const rg=add(new T.TorusGeometry(.028,.006,6,20),dk,W*.9,.03+L*.9,0);add(shard(.03,.012,.008),gl,W*.9+.028,.03+L*.9,0,0,0,-PI/2);g.userData.tip=1.6}};
+ return{D};})();
+function trp(o,g,add){TE.D[o.f](o,g,add);fuse(g)}
+
+const TYP={sword,axe,mace,pole,staff,drg,trp};
+function build(o){const g=new T.Group();g.userData.wt=o.t;TYP[o.t](o,g,kit(g));{const d=(o.t==='sword'||o.t==='trp')?Math.min(.2,(o.gl||.34)*.5):o.t==='axe'?.22:o.t==='mace'?.18:0;if(d)for(const c of g.children)c.position.y+=d;g.userData.dy=d}if(!BT){BT=metTex(1);GT=metTex(0)}const bc=new Map();g.traverse(m=>{if(!m.isMesh||!m.material.userData||!m.material.userData.wenv||m.material.userData.keepR||m.material.emissiveIntensity>0)return;const x=m.material;if(m.geometry.userData.blade){if(!bc.has(x)){const y=x.clone();if(m.geometry.userData.sw){if(!IT)IT=inlayTex();y.map=IT}y.roughnessMap=BT;y.bumpMap=BT;y.bumpScale=.0012;y.roughness=1;bc.set(x,y)}m.material=bc.get(x)}else if(!x.roughnessMap){x.roughnessMap=GT;x.bumpMap=GT;x.bumpScale=.001;x.roughness=1}});g.traverse(m=>{if(!m.isMesh||m.userData.rune)return;m.castShadow=true;const x=m.material;if(x.emissiveIntensity>0){m.userData.gem=1;if(!GEM.weaponGem(m)){x.userData.mt=1;x.metalness=.3;x.roughness=.12}}});return g}
 const REG=[];let ready=0;
 // o mapa de reflexo só é gerado no 1º quadro do jogo (gerado durante o carregamento saía preto)
 function reg(m){if(WENV){m.envMap=WENV}else REG.push(m)}
@@ -6184,7 +6319,18 @@ const WSH={
  'Ferrão Afogado':{t:'drg',f:'ferrao'},
  'Asa Partida de Skaldrun':{t:'drg',f:'asa'},
  'Coroa de Skaldrun':{t:'drg',f:'coroa'},
- 'Presa da Geada':{t:'drg',f:'presa'},'Âncora de Ysmera':{t:'drg',f:'ancora59'},'Badalo de Ysmera':{t:'drg',f:'badalo'},'Vértebra de Sal':{t:'drg',f:'vertebra'},'Tronco de Sarnoval':{t:'drg',f:'tronco62'},'Semente do Fôlego':{t:'drg',f:'cajado62'},'Espinho de Sarnoval':{t:'drg',f:'espinho62'},'Bigorna de Brazuun':{t:'drg',f:'bigorna65'},'Caldeira de Brazuun':{t:'drg',f:'caldeira65'},'Placa Viva de Brazuun':{t:'drg',f:'placa65'},'Para-raios de Caelthir':{t:'drg',f:'pararaio68'},'Cetro de Asa Cortada':{t:'drg',f:'asacort68'},'Lâmina de Raio Parado':{t:'drg',f:'raiopar68'},'Fratura de Vitrásis':{t:'drg',f:'fratura71'},'Cetro Sem Olhos':{t:'drg',f:'semolho71'},'Asa de Vidro Negro':{t:'drg',f:'asavidro71'}};
+ 'Presa da Geada':{t:'drg',f:'presa'},'Âncora de Ysmera':{t:'drg',f:'ancora59'},'Badalo de Ysmera':{t:'drg',f:'badalo'},'Vértebra de Sal':{t:'drg',f:'vertebra'},'Tronco de Sarnoval':{t:'drg',f:'tronco62'},'Semente do Fôlego':{t:'drg',f:'cajado62'},'Espinho de Sarnoval':{t:'drg',f:'espinho62'},'Bigorna de Brazuun':{t:'drg',f:'bigorna65'},'Caldeira de Brazuun':{t:'drg',f:'caldeira65'},'Placa Viva de Brazuun':{t:'drg',f:'placa65'},'Para-raios de Caelthir':{t:'drg',f:'pararaio68'},'Cetro de Asa Cortada':{t:'drg',f:'asacort68'},'Lâmina de Raio Parado':{t:'drg',f:'raiopar68'},'Fratura de Vitrásis':{t:'drg',f:'fratura71'},'Cetro Sem Olhos':{t:'drg',f:'semolho71'},'Asa de Vidro Negro':{t:'drg',f:'asavidro71'},
+ // v74-esp: espadas da folha da Tripo
+ 'Disco do Sol Partido':{t:'trp',f:'sol',gl:0.3},
+ 'Espinho do Vazio':{t:'trp',f:'vazio',gl:0.44},
+ 'Chifre Lunar':{t:'trp',f:'lua',gl:0.34},
+ 'Nó da Geada':{t:'trp',f:'geada',gl:0.3},
+ 'Gume do Brejo Verde':{t:'trp',f:'brejo',gl:0.3},
+ 'Lâmina da Noite Roxa':{t:'trp',f:'noite',gl:0.32},
+ 'Brasa Negra':{t:'trp',f:'brasa',gl:0.44},
+ 'Asa de Osso':{t:'trp',f:'asa',gl:0.36},
+ 'Fio da Corrente Azul':{t:'trp',f:'corrente',gl:0.32},
+ 'Lâmina Rubra':{t:'trp',f:'rubra',gl:0.34}};
 
 function buildWeapon(i){const S=WEAP[i]&&WSH[WEAP[i].n];if(!S)return buildWeaponOld(i);const g=WX.build(S);g.name='W'+i;return g}
 function buildWeaponOld(i){if(WEAP[i]&&WEAP[i].as!=null){const g=buildWeapon(WEAP[i].as),T=new THREE.Color(WEAP[i].tc);g.name='W'+i;g.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.color.lerp(T,.5);if(o.material.emissive&&o.material.emissiveIntensity>0)o.material.emissive.copy(T).multiplyScalar(.7)}});return g}
@@ -8870,7 +9016,7 @@ function rollDrops(m){if(m.drg&&!m.drg.sec)return drgDrops(m);if(m.bdef&&m.bdef.
 const ZDROP={1:{w:[0,3,4],st:11},2:{w:[1,5,2],st:12},3:{w:[6,7,8],st:13},4:{w:[9,10],st:14}};for(let z=5;z<ZONES.length;z++)ZDROP[z]={w:[ZW[z].w,ZW[z].w2],st:ZW[z].st,st2:ZW[z].st2};
 // v46: 22% dos itens são armas (era 17%) e quem usa magia recebe cajado ou cetro em 65% delas (era 45%); Lâmina no caminho do Guerreiro 15%
 const magUser=()=>P.cls==='a'||P.path==='m';
-function rollZ(z,exCh=.08){const D=ZDROP[z]||ZDROP[1];if(Math.random()<.22){const st=Math.random()<(magUser()?.65:P.cls==='l'?.3:.1);return addEx(mkItem('w',st?(D.st2&&Math.random()<.5?D.st2:D.st):D.w[Math.floor(Math.random()*D.w.length)]),exCh)}const L=ZSETS[z]||ZSETS[1];const r=Math.random();const t=L[r<.45?0:r<.8?1:2];return addEx(mkItem(ARMK[Math.floor(Math.random()*5)],t),exCh)}
+function rollZ(z,exCh=.08){const D=ZDROP[z]||ZDROP[1];if(Math.random()<.22){const st=Math.random()<(magUser()?.65:P.cls==='l'?.3:.1);return addEx(mkItem('w',st?(D.st2&&Math.random()<.5?D.st2:D.st):(TZW[z]!=null&&Math.random()<.08?TZW[z]:D.w[Math.floor(Math.random()*D.w.length)])),exCh)}const L=ZSETS[z]||ZSETS[1];const r=Math.random();const t=L[r<.45?0:r<.8?1:2];return addEx(mkItem(ARMK[Math.floor(Math.random()*5)],t),exCh)}
 function exN_(it,n,keep){const pool=Object.keys(it.k==='w'?WOPT:AOPT);it.ex=(keep||[]).slice(0,n);while(it.ex.length<Math.min(n,pool.length)){const o=pool[Math.floor(Math.random()*pool.length)];if(!it.ex.includes(o))it.ex.push(o)}return evRoll(it)}
 function rollLegZ(z){if(z<5)return rollLeg();const it=rollZ(z,0);it.leg=1;return exN_(it,4,it.k==='w'?['exc','dmg']:[])}
 function rollGod(z){const it=rollZ(z,0);delete it.leg;it.god=1;it.l=z>=5?Math.floor(rnd(5,7.99)):Math.floor(rnd(z+1,z+3.99));return exN_(it,5,it.k==='w'?['exc','dmg','ult']:[])}
@@ -13447,7 +13593,7 @@ $('imps').onclick=()=>{const b=$('savebox');if(b.style.display!=='block'||b.valu
 <!--v41-dragao-->
 <!--v53-asas-->
 <!--v53b-asas-->
-</body>
+<!--v74esp--></body>
 </html>
 <!--v54-->
 <!--v54b-->
