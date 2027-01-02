@@ -78,7 +78,7 @@ Vitrásis, O Retrato, Mil Pedaços, seus covis, os conjuntos, as armas e os efei
 
 costurado, parcost, cirurgiao e irmas (Costurado, Par Costurado, O Cirurgião e Irmãs Fio e Agulha): corpo base Quaternius (CC0), couros, grampos, agulhas, braços de osso e saias feitos para o Cinzarra. Os demais bichos, sets, armas, a cidade Sutura e o cenário dos Vales de Hemath (v72) são feitos por código.
 
-Sons de golpe, passo e a musica Sombria: sintetizados para o Cinzarra (lib/tools/som/sintetiza.py).
+Sons de passo e a musica Sombria: sintetizados para o Cinzarra (lib/tools/som/sintetiza.py).
 Musica Taverna: gerada para o Cinzarra com ACE-Step 1.5 turbo (modelo com licenca MIT).
 Sons das skills giro, nova e crescente: camadas montadas com gravacoes CC0 da colecao Jacob121294/bank-sfx (Hugging Face):
   - cccrack (Freesound @Reitanna https://freesound.org/s/217760/, CC0-1.0, n. 717)
@@ -132,6 +132,18 @@ Mais gravacoes CC0 usadas nas outras 12 skills (01/01/2027):
   - Rocket Launch (Freesound @gracenew https://freesound.org/s/857959/, CC0-1.0, n. 1838)
   - Rocket Launch (Freesound @Jarusca https://freesound.org/s/521377/, CC0-1.0, n. 1842)
   - Sword_Clash (31) (Freesound @JohnBuhr https://freesound.org/s/326809/, CC0-1.0, n. 1777)
+  - impactPunch_heavy_000 (Kenney Impact Sounds, CC0-1.0, n. 318)
+  - impactPunch_heavy_001 (Kenney Impact Sounds, CC0-1.0, n. 319)
+  - impactPunch_heavy_002 (Kenney Impact Sounds, CC0-1.0, n. 320)
+  - impactPunch_heavy_003 (Kenney Impact Sounds, CC0-1.0, n. 321)
+  - impactPunch_heavy_004 (Kenney Impact Sounds, CC0-1.0, n. 322)
+  - Stein Aufschlag mit langem Decay 04 (Freesound @mbezzola https://freesound.org/s/105281/, CC0-1.0, n. 756)
+  - Stein Aufschlag mit langem Decay 01 (Freesound @mbezzola https://freesound.org/s/105278/, CC0-1.0, n. 760)
+  - Sword Swing Connect (Freesound @GrayEpic https://freesound.org/s/782966/, CC0-1.0, n. 987)
+  - SwooshWabble_E2 (Freesound @Slanted https://freesound.org/s/472392/, CC0-1.0, n. 1158)
+  - Swinging staff whoosh (low) 07 (Freesound @Nightflame https://freesound.org/s/422499/, CC0-1.0, n. 1238)
+  - Sci-fi riser synth whoosh (Freesound @feastingfrog https://freesound.org/s/760190/, CC0-1.0, n. 1253)
+  - Sword hits the body (Freesound @vdovitsky https://freesound.org/s/411122/, CC0-1.0, n. 1757)
 Sons da Nova Gelida e do Crescente (01/01/2027): misturados tambem com gravacoes do Sonniss GDC 2026 Game Audio Bundle (licenca do pacote: uso em jogos, sem repasse dos sons soltos):
   Alexander Kopeikin "100 kHz Designed Ice"; Epic Stock Media "Tower Defense Game" e "Elemental Mutation Whooshes and Impacts"; David Dumais Audio "Melee Weapons Sound Effects Pack 2"; 344 Audio "Historical Weapons Vol. 2" e "Elemental Palette Designed Vol. 1".
 Sons das outras 12 skills (01/01/2027), tambem com o pacote Sonniss GDC 2026: Alexander Kopeikin "Emotion and Magic"; Epic Stock Media "Elemental Mutation Whooshes and Impacts", "Synthesized Nature Loops and Sounds", "Anime Game", "Halloween Game" e "Public Spaces"; Cinematic Sound Design "Colossal Impacts"; InMotionAudio "Arc"; Ivo Vicic "Fireworks FX" e "Campfire - Bonfire FX"; 344 Audio "Bass Drops & Downers Vol. 1"; CB Sounddesign "Applicable Sounds"; David Dumais Audio "Melee Weapons Sound Effects Pack 2".
