@@ -13762,8 +13762,8 @@ const SND=(()=>{// três canais independentes: mu fundo (música), da dano, pe p
  const PE={pedra:1,terra:1,ferido:1,morre:1},chOf=n=>PE[n]?'pe':'da',lig=k=>V.on&&V[k+'O']&&V[k]>0;
  let cx=null;const G={};let mus=null,live=0,ready=false;const B={},lastT={},lastI={},wet={};
  // nome: arquivos, volume, variação de tom, intervalo mínimo (s)
- const N={corte:[['corte1','corte2','corte3','corte4'],.42,.05,.05],hit:[['pancada1','pancada2','pancada3','pancada4','pancada5'],.8,.05,.055],crit:[['critico1','critico2'],.85,.04,.09],morre:[['queda'],.55,.1,.09],ferido:[['ferido'],.5,.08,.16],
-  pedra:[['pedra1','pedra2','pedra3','pedra4'],.30,.07,.12],terra:[['terra1','terra2','terra3','terra4'],.27,.08,.12],tiro:[['tiro1','tiro2','tiro3'],.48,.05,.08],magia:[['magia1','magia2','magia3'],.62,.05,.055],giro:[['giroa','girob'],.85,.05,.2],gelo:[['geloa','gelob'],.9,.015,.2],crescente:[['crescentea','crescenteb'],.8,.03,.2],
+ const N={corte:[['corte1','corte2','corte3','corte4'],.7,.05,.05],hit:[['pancada1','pancada2','pancada3','pancada4','pancada5'],.8,.05,.055],crit:[['critico1','critico2'],.85,.04,.09],morre:[['queda'],.55,.1,.09],ferido:[['ferido'],.5,.08,.16],
+  pedra:[['pedra1','pedra2','pedra3','pedra4'],.30,.07,.12],terra:[['terra1','terra2','terra3','terra4'],.27,.08,.12],critm:[['critmag1','critmag2'],.6,.04,.09],conjura:[['conjura1','conjura2','conjura3'],.8,.05,.1],tiro:[['tiro1','tiro2','tiro3'],.75,.05,.08],magia:[['magia1','magia2','magia3'],.35,.05,.055],giro:[['giroa','girob'],.85,.05,.2],gelo:[['geloa','gelob'],.9,.015,.2],crescente:[['crescentea','crescenteb'],.8,.03,.2],
   // rodadas 5 e 6 (jogo6.py): skill de tempo fixo = um som; salto+sismo, carga+raio+trovao, passo+passofim e danca+espada+crava seguem o tempo real
   onda:[['ondaa','ondab'],.9,.02,.2],torrente:[['torrentea','torrenteb'],.9,.02,.2],investida:[['investidaa','investidab'],.9,.02,.2],lanca:[['lancaa','lancab'],.9,.02,.2],furia:[['furia'],.9,.015,.2],meteoro:[['meteoro'],.9,.015,.2],inferno:[['inferno'],.85,.015,.2],grande:[['grande'],.9,.015,.2],
   salto:[['salto'],.9,.04,.2],sismo:[['sismo'],.9,.03,.2],carga:[['carga'],.9,.03,.2],raio:[['raio1','raio2','raio3','raio4'],.9,.04,.05],trovao:[['trovao'],.9,.03,.2],passo:[['passo1','passo2','passo3','passo4'],.9,.04,.05],passofim:[['passofim'],.9,.03,.2],danca:[['danca'],.9,.03,.2],espada:[['espada1','espada2','espada3'],.9,.05,.05],crava:[['crava1','crava2','crava3'],.9,.05,.05]};
@@ -13802,7 +13802,7 @@ const SND=(()=>{// três canais independentes: mu fundo (música), da dano, pe p
  document.addEventListener('visibilitychange',()=>{if(!cx)return;if(document.hidden)cx.suspend().catch(()=>{});else cx.resume().catch(()=>{})});ui();
  return{start,play,steps,set,V,
   swing:t=>play('corte',{d:Math.max(0,t-.13),r:handMode()==='two'?.8:1,v:handMode()==='two'?1.25:1}),
-  hit:(m,s,k)=>{const o={x:m.pos.x,z:m.pos.z,r:big(m),v:cx&&cx.currentTime<skT?.4:1};if(s)play('crit',o);else play(k==='m'?'magia':'hit',o)},
+  hit:(m,s,k)=>{const o={x:m.pos.x,z:m.pos.z,r:big(m),v:cx&&cx.currentTime<skT?.4:1};if(s)play(k==='m'?'critm':'crit',o);else play(k==='m'?'magia':'hit',o)},
   die:m=>play('morre',{x:m.pos.x,z:m.pos.z,r:m.boss?.62:big(m),v:m.boss?1.6:1}),
   skill:id=>{const k=SK[id];if(!k)return;if(cx)skT=cx.currentTime+k[1];if(k[0])play(k[0],{d:k[2]||0})},
   st:()=>({state:cx&&cx.state,ready,live,mus:!!mus,tema:mus&&mus.k,n:Object.keys(B).length,lastT:{...lastT},cx,G})}})();
@@ -13930,7 +13930,7 @@ function frame0(now){const raw=(now-last)/1000;last=now;const dt=Math.min(.05,ra
   if(busy){}
   else if(kx||kz){cam.getWorldDirection(fwd);fwd.y=0;fwd.normalize();right.set(-fwd.z,0,fwd.x);const dx=right.x*kx-fwd.x*kz,dz=right.z*kx-fwd.z*kz;P.dest=null;P.mon=null;P.drop=null;P.npc=false;moveToward(P.pos.x+dx,P.pos.z+dz,dt,0)}
   else if(P.mon){const m=P.mon;if(m.dead)P.mon=null;else if(moveToward(m.pos.x,m.pos.z,dt,rangedAtk()?7.5:1.9+m.r*.6+(wty().reach||0))){P.rot=Math.atan2(m.pos.x-P.pos.x,m.pos.z-P.pos.z);
-   if(P.atkCd<=0){P.atkCd=s.aspd;P.pend=s.aspd*.4;if(!rangedAtk())swingArc(atkI%3,s.aspd*.4);P.act={n:'atk',t:heroA.play(rangedAtk()?'Spellcast_Shoot':ATK[atkI++%3],true,s.aspd*.92,.08)}}}}
+   if(P.atkCd<=0){P.atkCd=s.aspd;P.pend=s.aspd*.4;if(!rangedAtk())swingArc(atkI%3,s.aspd*.4);else SND.play('conjura',{d:Math.max(0,s.aspd*.4-.23)});P.act={n:'atk',t:heroA.play(rangedAtk()?'Spellcast_Shoot':ATK[atkI++%3],true,s.aspd*.92,.08)}}}}
   else if(P.drop){if(!drops.includes(P.drop))P.drop=null;else if(moveToward(P.drop.g.position.x,P.drop.g.position.z,dt,.9)||Math.hypot(P.drop.g.position.x-P.pos.x,P.drop.g.position.z-P.pos.z)<1.3){pickup(P.drop);P.drop=null}}
   else if(P.dest){if(moveToward(P.dest.x,P.dest.z,dt,.05))P.dest=null}
   if(moving&&P.act&&P.act.soft)P.act=null;
