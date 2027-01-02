@@ -154,5 +154,7 @@ Animacoes das skills do heroi: KayKit Character Animations, de Kay Lousberg (www
 Nevoa da Nova Gelida: sequencia WispySmoke01, de Unity Labs (VFX Image Sequences). Licenca: CC0.
 Sketchfab, armadura do Guerreiro: "Armored Warrior - Game Asset" por kanesk06 (CC Attribution 4.0), recolorida, separada em peças e com esqueleto novo https://sketchfab.com/3d-models/armored-warrior-game-asset-6bad5a21c6ea40bea61b019798fce464
 Corrida do Guerreiro: CMU Graphics Lab Motion Capture Database, clipe 35_20, http://mocap.cs.cmu.edu (criada com apoio da NSF EIA-0196217).
-Sketchfab, armadura da Lâmina Arcana (e pernas e manoplas do Arcanista): "Female Knight Model" por Desmond.Ballantyne (CC Attribution 4.0), recolorida e com esqueleto novo https://sketchfab.com/3d-models/female-knight-model-28f5b2cf36ef4d42a582bb8847b69642
+Sketchfab, armadura da Lâmina Arcana: "Eraden Paladin Armor - Male" por EmClear (CC Attribution 4.0), recolorida, com esqueleto novo e sem a capa original https://sketchfab.com/3d-models/eraden-paladin-armor-male-3f437cd261b44ddeb0acfc2f58546ed1
+Sketchfab, corpo humano sem armadura das três classes: "Joe | Realistic Human 3D Model" por arjunpkrishna (CC Attribution 4.0), com roupa, cabelo, barba e esqueleto novos https://sketchfab.com/3d-models/joe-realistic-human-3d-model-2a108401fe5547409a3ad666b9b7d6b3
+Sketchfab, pernas e manoplas do Arcanista: "Female Knight Model" por Desmond.Ballantyne (CC Attribution 4.0), recolorida e com esqueleto novo https://sketchfab.com/3d-models/female-knight-model-28f5b2cf36ef4d42a582bb8847b69642
 Sketchfab, túnica e capuz do Arcanista: "Occultist" por rafaelbell (CC Attribution 4.0), adaptada https://sketchfab.com/3d-models/occultist-07570f336c9d4bc58d692b5b020a05c2
